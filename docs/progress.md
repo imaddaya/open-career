@@ -2,12 +2,13 @@
 
 ## Current state
 
-- Phase: foundation documentation; no application or environment exists yet.
+- Phase: foundation documentation with local Docker prerequisites verified; no application or project environment exists yet.
 - Repository location: owner's local `open-career` folder on Windows.
 - Local Git is initialized on `main`. No remote is configured. Use `git log -1` to inspect the latest committed snapshot.
 - Intended public GitHub repository: `imaddaya/open-career`. Owner confirmed it has not been created yet. No repository creation or push is approved.
 - Worktrees and feature chats are not configured or active.
 - All architecture/setup details remain provisional pending prerequisite checks and their own approvals.
+- Docker Desktop is running after the approved engine check. No Open Career containers or images have been created or downloaded.
 
 ## Completed: read-only setup check (2026-12-04)
 
@@ -79,9 +80,36 @@ No installation, model download, Git initialization, commit, repository creation
 - Reviewed the staged contents and confirmed exactly the six approved files are included. `git diff --cached --check` passed. After committing, inspect `git log -1` and `git status`; report the final identifier and verification result in chat rather than recording this commit's own hash inside itself.
 - Application tests/builds remain unavailable at this documentation-only stage. No installation, download, GitHub creation, push, deployment, or external message is part of this step.
 
+## Completed: first local foundation commit
+
+- Commit: `d6301a9` on `main`, `README.md: Added project foundation and supporting documentation`.
+- Confirmed six files committed and a clean working tree after the commit. No remote or push.
+
+## Completed: local prerequisite check (2026-12-05)
+
+- Owner approved a read-only Windows/hardware, WSL, Docker/Compose, GPU, and disk-space check.
+- Windows 11 Home, 64-bit, build 26300; Intel Core i5-13420H; approximately 16 GB physical RAM.
+- Available RAM at inspection: approximately 4.55 GiB. C: free space: 74.43 GiB of 475.77 GiB. These were observed before Docker startup.
+- WSL 2.7.11.0 installed; Ubuntu and Docker Desktop registered as WSL 2 distributions and stopped at inspection.
+- Docker client 29.8.0 and Compose 5.5.1 already installed.
+- NVIDIA RTX 3050 6GB Laptop GPU, 6144 MiB VRAM; driver 610.91.
+- Initial CIM and WSL-distribution checks failed under sandbox access restrictions; approved outside-sandbox retry succeeded.
+- Hypervisor detected, but CPU virtualization flags returned false. These flags did not establish whether a container engine could run; engine access was checked separately next.
+- No installations, settings changes, or file edits occurred in that read-only step.
+
+## Completed: Docker startup and engine check (2026-12-05)
+
+- Owner approved starting installed Docker Desktop, running `docker version` and `docker info`, updating only `docs/architecture.md` and this file, and committing as `architecture.md: Updated local environment prerequisites`.
+- Started the existing Docker Desktop application. It remains running after this step; no project services were started.
+- Initial Docker queries failed because sandbox access to the local named pipe was denied. Approved outside-sandbox retry passed for both commands.
+- Server: Docker Desktop 4.91.0, Engine 29.8.0, Linux/amd64, WSL 2 kernel. Engine reports 12 CPUs and 7.575 GiB memory; this does not measure project memory consumption.
+- Engine inventory at inspection: 9 existing images, 4 stopped containers, 0 running containers. No image pulls, project builds, container runs, removals, or application/GPU tests were performed.
+- Updated architecture with observed prerequisites and outstanding execution/resource checks. Read back the two-document diff; `git diff --check` passed. Staged checks and the final commit identifier/Git status are verified and reported in chat as part of this step.
+- No installations, settings changes, GitHub creation, pushes, or deployments occurred.
+
 ## Next proposed step: not approved
 
-Run a read-only Windows/virtualization/WSL/Docker/GPU prerequisite check to determine the smallest viable local environment. Explain the exact commands and any effects before obtaining approval. Environment setup then requires its own approval. Create the GitHub repository and push only under separate explicit approval.
+Prepare the smallest backend/PostgreSQL development scaffold, with explicit file and dependency/image choices, after explaining its scope and obtaining approval. Confirm chosen versions and disclose required downloads before any pull/build/install. Keep frontend, AI, background processing, and remote hosting deferred until needed. GitHub repository creation and pushing require separate explicit approval.
 
 ## Later coordination
 

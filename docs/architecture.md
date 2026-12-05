@@ -33,7 +33,7 @@ Documentation was reviewed on 2026-12-04. These are candidate series, not instal
 
 Use Linux containers for frontend, backend, and PostgreSQL, orchestrated with Docker Compose. Keep source files in the local repository and runtime dependencies in container images/volumes. This avoids requiring a separate Windows Python installation for the containerized backend.
 
-Docker Desktop and supporting virtualization are host prerequisites, not project-contained dependencies. The proposed WSL 2 arrangement needs a supported Windows build, WSL, and enabled hardware virtualization. We have not checked these prerequisites or whether Docker already exists. No installation or configuration change is approved yet.
+Docker Desktop and supporting virtualization are host prerequisites, not project-contained dependencies. Existing Windows/WSL/Docker components were inspected and Docker Desktop startup/engine access was approved and verified on 2026-12-05. No installation, application environment configuration, or image download has been approved yet.
 
 Docker Desktop is free for personal use under the reviewed terms; professional use has eligibility conditions. Recheck licensing if the project's organization or use changes. Images, build caches, volumes, and WSL storage still consume local SSD space. [Docker Windows setup and licensing](https://docs.docker.com/desktop/setup/install/windows-install/)
 
@@ -41,9 +41,27 @@ Start only the services needed by the current feature. Use a project-specific Co
 
 Select and measure memory/storage limits before running a full development stack alongside AI. The reported 16 GB RAM and observed free SSD space do not prove that every service plus every model can run comfortably at once.
 
+### Verified local prerequisites (2026-12-05)
+
+| Check | Observation |
+| --- | --- |
+| Windows | Windows 11 Home, 64-bit, build 26300 |
+| CPU/RAM | Intel Core i5-13420H; approximately 16 GB physical RAM |
+| Available resources before Docker startup | Approximately 4.55 GiB available RAM; 74.43 GiB free of 475.77 GiB on C:; point-in-time observations |
+| WSL | 2.7.11.0; Ubuntu and Docker Desktop registered as WSL 2 distributions, both stopped before startup |
+| Docker client/Compose | Docker 29.8.0; Compose 5.5.1 |
+| Docker Desktop/server | Desktop 4.91.0; Engine 29.8.0, `linux/amd64`, using the WSL 2 kernel |
+| Engine resources | Docker reports 12 CPUs and 7.575 GiB total memory; this is not a measurement of application memory consumption |
+| Engine inventory | 9 existing images and 4 stopped containers; 0 running containers at inspection |
+| NVIDIA GPU | RTX 3050 6GB Laptop GPU, 6144 MiB VRAM, driver 610.91 |
+
+`Get-CimInstance` detected a hypervisor while CPU virtualization capability flags returned false. The flags alone were inconclusive; subsequent `docker version` and `docker info` successfully contacted the running Linux engine. No BIOS or virtualization setting was changed. Actual application container execution and GPU inference remain untested.
+
+Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local named pipe. The approved checks succeeded outside the sandbox. Docker Desktop was started from its existing installation and remains running after this step. No images were pulled, existing containers started/removed, or application services configured.
+
 ## Local AI
 
-Ollama supports native Windows and lists the RTX 3050 among supported NVIDIA GPUs. Windows build and actual GPU driver remain unverified. GPU support does not establish model suitability, speed, or usable context length. [Windows requirements](https://docs.ollama.com/windows), [GPU support](https://docs.ollama.com/gpu)
+Ollama supports native Windows and lists the RTX 3050 among supported NVIDIA GPUs. Windows build and NVIDIA driver were inspected as recorded above; Ollama installation, inference, and GPU use have not been tested. GPU support does not establish model suitability, speed, or usable context length. [Windows requirements](https://docs.ollama.com/windows), [GPU support](https://docs.ollama.com/gpu)
 
 Evaluate Ollama's standalone Windows CLI package as a candidate local process so that inference need not depend on container GPU passthrough. This is a proposal, not an installed service. Keep its runtime and model files in an explicitly approved local location outside Git. The reviewed Windows guide lists at least 4 GB for the binary installation and additional model storage; actual selected package/model sizes must be explained before downloading.
 
@@ -75,7 +93,7 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 
 ## Outstanding decisions and checks
 
-1. Check Windows edition/build, virtualization, existing WSL/Docker, and NVIDIA driver using an approved read-only step.
+1. Local prerequisite inspection and Docker engine access are complete. Verify the first project container only after its configuration and any required image downloads are approved.
 2. Agree on host tools, installation locations, download sizes, storage/memory budgets, and lifecycle/cleanup before installation.
 3. Choose exact compatible package/image versions and a supported PostgreSQL series; lock dependencies and verify real builds/tests.
 4. Specify local ports, secrets handling, database/storage persistence, and container-to-Ollama networking before configuration.
@@ -83,4 +101,4 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 6. Establish a tested committed baseline and file ownership before parallel feature chats/worktrees.
 7. Select a license, contribution policy, and real-user launch/privacy requirements before public collaboration or launch as applicable.
 
-No service has been started, benchmarked, or installed during foundation documentation work.
+Docker Desktop has been started and its engine inspected. No Open Career application service has been started, installed, or benchmarked, and no local AI model has been evaluated.
