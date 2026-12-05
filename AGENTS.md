@@ -4,7 +4,16 @@
 
 Read this file, `docs/requirements.md`, `docs/architecture.md`, and `docs/progress.md` before proposing project work. Read applicable API contracts and task handoffs when they exist. Inspect actual files and Git state; do not assume a previous chat's state is current.
 
-This is a junior developer's learning project intended to grow into a public product for real users. Explain the purpose and main result in simple language. Keep responses short and prefer pointers; expand only when necessary to explain a decision, failure, or risk.
+This is a junior developer's learning project intended to grow into a public product for real users. Explain the purpose and main result in simple language. Use concise bullet points for all user-facing explanations and results; expand only when necessary to explain a decision, failure, or risk.
+
+## Reporting check results
+
+- For each check, state `PASSED`, `NOT PASSED`, or `NOT RUN`, then explain whether the result is acceptable for the current step and why.
+- If a result is not acceptable, state the concrete fix/next action needed to make the check pass. If a failure was fixed, mention the original issue and the successful rerun.
+- An expected failure response can make a check pass: for example, readiness returning HTTP 503 during a deliberate database outage is correct. Explain that the failure condition was intentional.
+- Never mark skipped/unavailable checks as passed. Explain why they were not run and whether deferring them is acceptable or blocks completion.
+- Keep status and explanation together in one bullet, for example: `Django tests — PASSED (8/8). Acceptable: yes; the tested backend behavior works.`
+- Report the practical limits: passing current checks does not establish unimplemented features, load capacity, or production readiness.
 
 ## Approval for every step
 
@@ -36,7 +45,8 @@ After each approved step:
 - GitHub is the intended public source host, not the development runtime. Its creation and use still require the relevant approval.
 - No additional paid API usage or paid service without explicit approval. ChatGPT subscription access is not approval for application API spending.
 - Start only services needed for the current step. Measure local model quality, speed, RAM, and VRAM before committing to a model.
-- The container arrangement in `docs/architecture.md` is provisional. No setup or installation commands have been approved or validated yet.
+- The backend/PostgreSQL foundation has been built and checked locally: Django system checks, eight health/permission tests, dependency consistency, and live database failure/recovery checks passed on 2026-12-06. Project services were stopped afterward. This does not validate future business features or a production deployment; future operations still require the described step approval.
+- Leave all pre-existing project images, containers, volumes, and data untouched. Do not reuse old project environments. Use the Open Career Compose project name and its own database volume; never run broad Docker cleanup/prune commands.
 
 ## Product and data rules
 
@@ -56,8 +66,11 @@ Follow `docs/requirements.md`, especially source permissions, sourced salaries, 
 - Make small, coherent changes with meaningful tests where behavior warrants them. Cover normal cases, failure cases, and permission/isolation boundaries.
 - Mock model calls in ordinary tests. Keep separate AI evaluations for grounding and recommendation usefulness.
 - Do not run unapproved installers, scaffolding generators, dependencies, containers, or model downloads as a side effect of verification.
-- Document runnable checks only after the corresponding tooling exists. Current phase is documentation only; no application test suite exists.
+- `backend/health/tests.py` contains eight Django health/default API permission tests; the suite passed on 2026-12-06 after correcting database-proxy mocking. Tests use a replacement connection object, not patched methods on Django's connection proxy, so SimpleTestCase cleanup remains intact.
+- Configuration checks use `docker compose --env-file .env.example -p open-career-dev -f infra/compose.yaml config --quiet` with temporary synthetic process environment values for the two required secrets. Blank example secrets must be rejected. Do not save synthetic validation values as runtime credentials.
+- Checked backend commands are `python manage.py check`, `python manage.py test health --verbosity 2`, and `python -m pip check` inside the project's backend container. Use `docker compose --env-file .env -p open-career-dev -f infra/compose.yaml run --rm --no-deps backend` before each command. Real readiness was separately verified against this project's PostgreSQL service, including stopped-database HTTP 503 and restart recovery. Re-run only checks warranted by changes and obtain the required approval for execution.
 - Pin and lock dependencies in an approved implementation step, then use those reproducible versions.
+- `backend/requirements.txt` records direct inputs. `backend/requirements.lock` pins all six runtime distributions and target-wheel hashes for CPython 3.13/Linux x86_64; the Dockerfile installs binary-only with `--require-hashes`. Python/PostgreSQL manifests are digest-pinned for linux/amd64. Update inputs, lock, and relevant image pins together in an approved step and verify the resulting build/tests. Other platforms require a reviewed lock/image selection.
 - After approval, commit relevant code, tests, and documentation together in a coherent unit. Use frequent meaningful commits, never artificial history or empty/filler commits.
 - Inspect the diff and staged filenames before committing. Do not overwrite unrelated work, amend published history, or force-push without specific approval.
 - Ask before pushing, even after a local commit is approved.

@@ -1,0 +1,5 @@
+# Direct dependency inputs selected from the reviewed official releases.
+# Container installs use requirements.lock, including transitive pins/hashes.
+Django==5.2.20
+djangorestframework==3.18.3
+psycopg[binary]==3.3.9

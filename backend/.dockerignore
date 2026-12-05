@@ -1,0 +1,9 @@
+# Only source/dependency inputs should enter the backend build context.
+**
+!manage.py
+!requirements.txt
+!requirements.lock
+!config/
+!config/*.py
+!health/
+!health/*.py

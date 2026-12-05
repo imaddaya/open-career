@@ -1,6 +1,6 @@
 # Provisional architecture
 
-Status: documentation proposal only. Recording this proposal is approved; installations, environment configuration, application implementation, and shared architecture changes require their own approved steps.
+Status: initial backend foundation built and verified locally on 2026-12-06 under an approved download/build/test step. Both project services were stopped afterward. Future operations and shared architecture changes require their own described approvals.
 
 The owner wants development and application execution on the Windows laptop. Project dependencies must be isolated. Remote development/runtime services are a last resort, with purpose, necessity, free limits, and possible costs explained before approval.
 
@@ -22,18 +22,30 @@ Initially the AI package is not a second web service. API contracts, database sc
 
 ## Candidate versions and compatibility
 
-Documentation was reviewed on 2026-12-04. These are candidate series, not installed or locked dependencies. Use current compatible patch releases and record exact versions/locks in an approved setup step.
+Stack documentation was reviewed on 2026-12-04, with a version/image review on 2026-12-05 and exact wheel metadata review on 2026-12-06. The direct versions below are installed inside Open Career's backend image. The six-distribution runtime closure is pinned with wheel hashes in `backend/requirements.lock` for CPython 3.13/Linux x86_64 (Django, REST Framework, Psycopg, Psycopg Binary, asgiref 3.13.0, sqlparse 0.6.1). The Dockerfile enforces binary-only, hash-checked installation. Python/PostgreSQL platform manifest digests are pinned in Dockerfile/Compose; other architectures need reviewed inputs.
 
 - Next.js with React, TypeScript, and Tailwind CSS. Official Next.js requirements list Node.js 20.9 or newer and Windows support. The observed Node.js 24.21.0 meets that minimum; no build or runtime test has run. [Next.js installation](https://nextjs.org/docs/app/getting-started/installation)
 - Python 3.13 with Django 5.2 LTS and a compatible REST Framework release. Django 5.2 supports Python 3.13; REST Framework lists Django 5.2 and Python 3.13. Django 5.2 extended support runs to April 2028. It is a supported LTS choice, not a claim that it is the newest Django series. [Django compatibility](https://docs.djangoproject.com/en/5.2/faq/install/), [support policy and dates](https://www.djangoproject.com/download/), [REST Framework requirements](https://www.django-rest-framework.org/)
 - PostgreSQL: choose a supported release and current compatible Psycopg 3 driver before setup. Django 5.2 supports PostgreSQL 14 and newer; this minimum is not a recommendation to install version 14. [Database compatibility](https://docs.djangoproject.com/en/5.2/ref/databases/)
 - Use PostgreSQL full-text search initially. An additional search server is not proposed for the first implementation. Language configuration, ranking, and indexes need feature-specific design. [Django PostgreSQL search](https://docs.djangoproject.com/en/5.2/ref/contrib/postgres/search/)
 
+### Initial backend inputs
+
+| Component | Scaffold selection | Evidence |
+| --- | --- | --- |
+| Python base | `python:3.13.18-slim-trixie` | [Official Docker image definitions](https://github.com/docker-library/official-images/blob/master/library/python) |
+| Django | `5.2.20` (5.2 LTS) | [Supported releases](https://www.djangoproject.com/download/) |
+| REST Framework | `3.18.3` | [Release notes](https://www.django-rest-framework.org/community/release-notes/) |
+| Psycopg | `psycopg[binary]==3.3.9` | [Package release](https://pypi.org/project/psycopg/) |
+| PostgreSQL image | `postgres:17.12-trixie` | [Official Docker image definitions](https://github.com/docker-library/official-images/blob/master/library/postgres), [version support](https://www.postgresql.org/support/versioning/) |
+
+The earlier local inventory found `postgres:17` containing 17.10, not the selected 17.12 patch, and no standalone Python base image. The owner instructed us to leave all old-project images/containers/data untouched and not use their environments. The selected official images were downloaded by digest for Open Career; no old application image or database volume is referenced. Future downloads still require disclosure and approval.
+
 ## Proposed local isolation
 
 Use Linux containers for frontend, backend, and PostgreSQL, orchestrated with Docker Compose. Keep source files in the local repository and runtime dependencies in container images/volumes. This avoids requiring a separate Windows Python installation for the containerized backend.
 
-Docker Desktop and supporting virtualization are host prerequisites, not project-contained dependencies. Existing Windows/WSL/Docker components were inspected and Docker Desktop startup/engine access was approved and verified on 2026-12-05. No installation, application environment configuration, or image download has been approved yet.
+Docker Desktop and supporting virtualization are host prerequisites, not project-contained dependencies. Existing Windows/WSL/Docker components were inspected and Docker Desktop startup/engine access was verified on 2026-12-05. Configuration files, private runtime credentials, selected downloads, builds, and local runtime tests were subsequently approved/completed on 2026-12-06. Dependencies are installed only inside project images, not globally on Windows.
 
 Docker Desktop is free for personal use under the reviewed terms; professional use has eligibility conditions. Recheck licensing if the project's organization or use changes. Images, build caches, volumes, and WSL storage still consume local SSD space. [Docker Windows setup and licensing](https://docs.docker.com/desktop/setup/install/windows-install/)
 
@@ -57,7 +69,33 @@ Select and measure memory/storage limits before running a full development stack
 
 `Get-CimInstance` detected a hypervisor while CPU virtualization capability flags returned false. The flags alone were inconclusive; subsequent `docker version` and `docker info` successfully contacted the running Linux engine. No BIOS or virtualization setting was changed. Actual application container execution and GPU inference remain untested.
 
-Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local named pipe. The approved checks succeeded outside the sandbox. Docker Desktop was started from its existing installation and remains running after this step. No images were pulled, existing containers started/removed, or application services configured.
+Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local named pipe. The approved checks succeeded outside the sandbox. Docker Desktop was started from its existing installation. No images were pulled or existing containers started/removed; application configuration files were added in the subsequent scaffold step, without starting services.
+
+### Initial scaffold and operational API
+
+`infra/compose.yaml` contains only backend and database services under `open-career-dev`. Commands from the repository root explicitly use `--env-file .env` (or `.env.example` for static validation), `-p open-career-dev`, and `-f infra/compose.yaml`. Build and bind-mount paths resolve relative to `infra/` into this project's `backend/` directory.
+
+- No fixed container names or external volumes/networks. PostgreSQL storage is the Compose-owned `open-career-dev_postgres-data` volume. Parallel worktrees must use their own project name, host port, and resources.
+- Backend host binding is loopback-only; PostgreSQL publishes no host port. Database host is `db` only within the project network.
+- Required secrets have no defaults. `.env.example` contains blank values; static validation uses discarded synthetic process values and never creates `.env`. Django also rejects empty or obvious `replace-` secret values.
+- Backend runs as an unprivileged image user, with a read-only root/source mount, temporary `/tmp`, dropped Linux capabilities, and no-new-privileges. The build context allows only the listed Python source and dependency input files.
+- Initial memory limits are 768 MiB backend and 512 MiB database, with one CPU and 128 processes each. These are starting limits, not benchmark results.
+- Both services use `pull_policy: never` and no restart policy. Explicit image pulls/builds still need approval; `pull_policy` does not prevent a build from accessing package/image registries.
+- No automatic migrations, user creation, seed data, email delivery, or model calls. Decide on the user model before the first application migrations; the included Django auth apps do not implement applicant/employer accounts.
+
+`GET /api/health/` is liveness, returning HTTP 200 and `{"status":"ok"}` without a database query. `GET /api/health/ready/` performs `SELECT 1`, returning HTTP 200 and `{"status":"ready"}` for the expected result; database errors or unexpected results return HTTP 503 and only `{"status":"unavailable"}`. These public operational routes are uncached and GET-only (other methods return 405), and disclose no private data or connection errors. They do not prove the application schema or business features are ready. Other future REST Framework APIs require authentication by default.
+
+`backend/health/tests.py` covers public liveness without database access, readiness success, database failure/error redaction, unexpected database output, method restrictions, cache behavior, and the anonymous-denial default for REST APIs. All eight tests passed on 2026-12-06; database calls are mocked. The first run failed in test-class cleanup because method-level patching disturbed Django's connection proxy. Replacing the view's connection reference with a mock fixed cleanup; the rerun passed.
+
+### Runtime verification and limits (2026-12-06)
+
+- Both digest-pinned image pulls and the hash-checked backend build succeeded. Django system checks and `pip check` passed; the image was refreshed after correcting test mocks.
+- Live HTTP assertions checked expected status/body and `Cache-Control: no-store`. Both endpoints returned HTTP 200 with PostgreSQL available. After stopping only the project database, liveness stayed 200 and readiness returned 503 with no private error fields. Restarting the database restored readiness to 200; its cluster identifier persisted.
+- Runtime inspection confirmed backend user `app`, a read-only root filesystem, all capabilities dropped, and the configured 768 MiB memory limit.
+- Observed idle container memory: backend 86.28 MiB, PostgreSQL 21.8 MiB. This is one idle sample, not a capacity/performance benchmark or a measurement of Docker Desktop/WSL host overhead.
+- Image logical sizes: Python 176,143,134 bytes, PostgreSQL 665,172,756 bytes, backend 261,229,879 bytes. These sizes share layers and must not be summed as unique disk use. C: had approximately 71.68 GiB free after the checks; host activity and Docker storage overhead affect the change from earlier observations.
+- Both Open Career services were stopped with exit code 0. The project volume/network and stopped containers remain; the four pre-existing old containers remained stopped. Nothing was pruned or pushed.
+- Auth/contenttypes/session migrations were deliberately not applied; no accounts or business schema exist. The health check establishes connectivity, not full application/schema readiness. Local AI/GPU inference and production behavior remain untested.
 
 ## Local AI
 
@@ -93,12 +131,12 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 
 ## Outstanding decisions and checks
 
-1. Local prerequisite inspection and Docker engine access are complete. Verify the first project container only after its configuration and any required image downloads are approved.
-2. Agree on host tools, installation locations, download sizes, storage/memory budgets, and lifecycle/cleanup before installation.
-3. Choose exact compatible package/image versions and a supported PostgreSQL series; lock dependencies and verify real builds/tests.
-4. Specify local ports, secrets handling, database/storage persistence, and container-to-Ollama networking before configuration.
-5. Define the first small feature, API contract, permission boundaries, and acceptance checks before implementation.
+1. Local prerequisites, first container build, eight tests, and database failure/recovery checks are complete. Review and obtain approval for the foundation implementation commit.
+2. Initial dependency/image downloads, storage allowance, and service lifecycle were approved. Reassess resources before introducing additional services or AI.
+3. Maintain the target-specific hash lock and image digest pins deliberately; verify changed builds and relevant tests under their approved scope.
+4. The loopback port, required configuration, runtime isolation, and database cluster persistence were checked. Container-to-Ollama networking remains deferred.
+5. Define the first product feature, user-model choice, API contract, permission boundaries, and acceptance checks before business-model implementation/migrations.
 6. Establish a tested committed baseline and file ownership before parallel feature chats/worktrees.
 7. Select a license, contribution policy, and real-user launch/privacy requirements before public collaboration or launch as applicable.
 
-Docker Desktop has been started and its engine inspected. No Open Career application service has been started, installed, or benchmarked, and no local AI model has been evaluated.
+Docker Desktop is installed and may remain running; Open Career backend/database services were built, exercised, and stopped. No local AI model has been downloaded or evaluated, and no product performance benchmark has run.

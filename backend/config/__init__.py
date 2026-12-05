@@ -1,0 +1,1 @@
+"""Open Career backend configuration."""

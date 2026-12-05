@@ -2,13 +2,14 @@
 
 ## Current state
 
-- Phase: foundation documentation with local Docker prerequisites verified; no application or project environment exists yet.
+- Phase: local backend foundation built and verified; both Open Career services stopped after checks. Product features and account schema remain unimplemented.
 - Repository location: owner's local `open-career` folder on Windows.
 - Local Git is initialized on `main`. No remote is configured. Use `git log -1` to inspect the latest committed snapshot.
 - Intended public GitHub repository: `imaddaya/open-career`. Owner confirmed it has not been created yet. No repository creation or push is approved.
 - Worktrees and feature chats are not configured or active.
-- All architecture/setup details remain provisional pending prerequisite checks and their own approvals.
-- Docker Desktop is running after the approved engine check. No Open Career containers or images have been created or downloaded.
+- Backend baseline checks are complete; future architecture/features require their own agreed scope and approval.
+- Project images are downloaded/built, private ignored `.env` exists, and project containers/volume/network were created. Services are stopped; Docker Desktop itself may remain running.
+- The backend foundation checks completed and the owner approved its local implementation commit on 2026-12-06. Read Git for the latest recorded commit and clean/dirty state. Old-project Docker resources were not modified or reused.
 
 ## Completed: read-only setup check (2026-12-04)
 
@@ -107,9 +108,58 @@ No installation, model download, Git initialization, commit, repository creation
 - Updated architecture with observed prerequisites and outstanding execution/resource checks. Read back the two-document diff; `git diff --check` passed. Staged checks and the final commit identifier/Git status are verified and reported in chat as part of this step.
 - No installations, settings changes, GitHub creation, pushes, or deployments occurred.
 
+## Completed: environment documentation commit
+
+- Commit `ae7e649`: `architecture.md: Updated local environment prerequisites`.
+- Both approved documents committed; staged whitespace checks passed and the working tree was clean afterward. Nothing pushed.
+
+## Completed: read-only image and dependency review (2026-12-05)
+
+- Owner approved local image inventory/metadata checks and official version research, without edits or downloads.
+- `docker image ls` found 9 existing images, including PostgreSQL 15/17 and old application images. The cached `postgres:17` metadata reports 17.10. No standalone Python image was listed.
+- Official sources confirmed the scaffold inputs: Python 3.13.18 slim-trixie, Django 5.2.20 LTS, REST Framework 3.18.3, Psycopg 3.3.9, and PostgreSQL 17.12-trixie. See architecture for source links and limitations.
+- No images were pulled or run. No files or Git state changed in that read-only step.
+- Owner subsequently directed us to leave old-project images, containers, and data alone and not use them for this project.
+
+## Backend foundation files (2026-12-06)
+
+- Owner approved creating Django configuration, health views/tests, backend Dockerfile/dependency inputs/build-context exclusions, project-specific Compose configuration, blank `.env.example`, and updates to README, AGENTS, architecture, and this progress file.
+- Explicitly excluded downloads, installations, private secret files, image builds, service startup, commits, pushes, and changes to old projects.
+- Wrote backend liveness/readiness endpoints, default authenticated-only REST permissions, console email settings, and eight health/permission test methods. No business/account models or migrations were introduced.
+- Compose defines only project-owned backend/database resources. Backend port is loopback-only; no database host port; no external volumes or fixed container names. Image pulls are disabled by default. Runtime execution and actual limits are untested.
+- Ran Compose configuration with blank example credentials: it rejected missing required secrets, as expected. Re-ran with temporary synthetic process environment values: parsing and assertions for service scope, build context, project name, ports, volume isolation, and pull policy passed. Values were discarded; no `.env` was created.
+- Read back all 14 new files and the four edited documents' diffs. `git diff --check` passed for tracked edits; separate checks found no trailing whitespace or missing final newlines in new files. All 11 local Markdown links resolve. Confirmed `.env` is ignored, example/build inputs remain eligible for tracking, and no runtime `.env` exists. Git emitted its existing LF-to-CRLF working-copy notices; no line-ending settings were changed.
+- No unexpected check failures. Compose rejection of blank secrets was an intentional failure-case check. No Django tests, Python syntax compilation, image builds, or database connectivity tests have run because the project runtime/dependencies are not available. Files remain uncommitted as approved.
+
+## Completed: download/build/runtime verification (2026-12-06)
+
+- Metadata-only review estimated 41.06 MiB for the Python image, 159.58 MiB for PostgreSQL, and 12.81 MiB across six target Python wheels (approximately 214 MiB total transfer, before protocol overhead). Initial 1-2 GB disk use was a planning allowance, not a measurement. Sandbox DNS blocked the first metadata calls; the approved outside-sandbox retry succeeded.
+- Owner approved private local configuration, digest/hash pinning, selected image/package downloads, building, Django checks/eight tests, real database success/failure checks, stopping project services afterward, and updating files/notes. No commit or push was approved.
+- Generated fresh private credentials in ignored root `.env` without displaying them or overwriting existing files. `.env.example` stays blank.
+- Added `backend/requirements.lock` for CPython 3.13/Linux x86_64 with exact runtime dependency closure and SHA-256 wheel hashes from PyPI. Container installation uses binary-only, hash-checked wheels. Updated Dockerfile/Compose with reviewed platform image digests and allowed the lock file through the build context whitelist.
+- Lock format check passed: six exact versions with 64-character SHA-256 hashes. Binary-only, `--require-hashes` installation succeeded for the complete runtime closure. `pip check` reported no broken requirements.
+- Preflight found no existing Open Career project containers/volumes/networks. Baseline old containers `7b9b3897f29d`, `21d6cc4dbb02`, `e3990187eb21`, and `6d3f2f945e05` were stopped. They are not part of this execution.
+- Both digest-pinned official image downloads succeeded. The backend image built successfully; no packages were installed globally on Windows.
+- `python manage.py check` passed. The first eight-test run passed each test method but failed in Django class teardown (`AttributeError: 'function' object has no attribute 'wrapped'`) because method-level mocking disturbed Django's database connection proxy. Replaced the view's connection reference with a mock, preserving Django's wrapper; the rerun passed all eight tests and cleanup. Refreshed the backend image after that correction.
+- A first combined shell runtime-check command exited 1 with no diagnostics. Inspected only project status/logs and reran the assertions individually; the cause of that command failure was not established. The individual live checks below all passed.
+- With PostgreSQL available, liveness/readiness each returned HTTP 200 with only the expected status field and `no-store`. After stopping only the project database, liveness remained 200 and readiness returned 503/unavailable without connection details. Database restart restored readiness to 200; PostgreSQL cluster identity was unchanged across restart.
+- Backend runtime inspection confirmed user `app`, read-only root, all capabilities dropped, and 768 MiB memory limit. One idle sample measured backend 86.28 MiB and database 21.8 MiB; these are not workload benchmarks or host-overhead measurements.
+- Logical image sizes: Python 176,143,134 bytes, PostgreSQL 665,172,756 bytes, backend 261,229,879 bytes. They share layers; summing them would overstate unique image storage. C: free space afterward was 71.68 GiB; other host activity also affects disk readings.
+- Stopped both project services; final inspection showed exit code 0 and no running Open Career containers. Project storage/network/stopped containers remain for future approved work. All four baseline old containers remained stopped. No old data or images were pruned, retagged, or reused as application environments.
+- Django reported 15 unapplied auth/contenttypes/session migrations; these were intentionally not applied before the user-model decision. Package installation emitted the usual in-image root-install notice; `pip check` also warned that its read-only user cache was disabled, then passed. No host-level package installation or elevated runtime backend user was introduced.
+- Updated README, AGENTS, architecture, dependency/build files, corrected tests, and this progress log. Private credential values were never printed and remain ignored. No commit, push, deployment, real-user data, email delivery, or AI-model execution occurred.
+- Final file checks passed: tracked diff whitespace, all 15 new files' whitespace/final newlines, and all 12 local document links. Private `.env` is ignored and untracked. No application code changed after the successful runtime checks; only documentation was finalized.
+
+## Backend foundation commit approval and reporting convention (2026-12-06)
+
+- Owner approved the local commit `compose.yaml: Added isolated backend and database foundation`, with review/staging of the 19 source/config/lock/documentation files, excluding private `.env`.
+- Added the owner's reporting convention to `AGENTS.md`: all explanations in concise bullets; each check states passed/not passed/not run, whether the result is acceptable, and the fix/next action if needed. Expected failure-case assertions are reported as passed when the expected behavior occurs.
+- Runtime checks are not repeated for these documentation-only reporting/status changes. The previously verified application code and runtime inputs are unchanged.
+- Staged review passed: exactly 19 approved files, clean whitespace, no generated credential values in staged content, ignored `.env` excluded, and no unstaged edits. These results are acceptable for the approved local commit. Verify the resulting identifier and clean Git state afterward and report them in chat. No service startup, downloads, remote changes, or push are included.
+
 ## Next proposed step: not approved
 
-Prepare the smallest backend/PostgreSQL development scaffold, with explicit file and dependency/image choices, after explaining its scope and obtaining approval. Confirm chosen versions and disclose required downloads before any pull/build/install. Keep frontend, AI, background processing, and remote hosting deferred until needed. GitHub repository creation and pushing require separate explicit approval.
+Agree the first product feature, account/user-model decision, and shared API/file-ownership boundaries before implementation or migrations. Then prepare task handoffs and isolated worktrees for approved parallel feature chats. GitHub creation and pushing still require separate approval.
 
 ## Later coordination
 
