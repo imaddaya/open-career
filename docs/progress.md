@@ -157,9 +157,19 @@ No installation, model download, Git initialization, commit, repository creation
 - Runtime checks are not repeated for these documentation-only reporting/status changes. The previously verified application code and runtime inputs are unchanged.
 - Staged review passed: exactly 19 approved files, clean whitespace, no generated credential values in staged content, ignored `.env` excluded, and no unstaged edits. These results are acceptable for the approved local commit. Verify the resulting identifier and clean Git state afterward and report them in chat. No service startup, downloads, remote changes, or push are included.
 
-## Next proposed step: not approved
+## Account planning: discussion approved, implementation pending
 
 Agree the first product feature, account/user-model decision, and shared API/file-ownership boundaries before implementation or migrations. Then prepare task handoffs and isolated worktrees for approved parallel feature chats. GitHub creation and pushing still require separate approval.
+
+## Workflow update and account planning (2026-12-06)
+
+- Backend foundation commit completed: `43c0b4a`, `compose.yaml: Added isolated backend and database foundation`. Confirmed 19 files committed, clean Git state, and private `.env` excluded; no push.
+- Owner authorized clearly necessary work without repeated approval and approved continuing account/role/API planning. That planning task remains discussion-only; no model, migration, or runtime changes are included.
+- Updated AGENTS and the requirements workflow reference to remove the old per-step approval rule. Necessary routine local inspections/edits/checks/fixes/notes/coherent commits can proceed; unresolved choices, costs, publication/pushes, destructive actions, substantial host changes, and remote runtimes retain the stated approval boundaries. System permission prompts still apply.
+- Reviewed official Django custom-user guidance and REST Framework authentication/permission documentation for planning. A custom user must be introduced before initial migrations; authentication alone does not enforce record ownership or company membership.
+- Requested the owner's preference on whether one login can act as both applicant and recruiter. The recommended plan separates company membership/permissions from applicant ownership and does not equate Django staff access with a recruiter role. No product schema is finalized from this question alone.
+- Documentation checks and the workflow-only local commit are performed as necessary work under the updated instruction. Account/database changes and feature-chat creation have not started.
+- Checks: documentation whitespace and review passed; obsolete per-step approval wording was removed from active instructions. Acceptable for a workflow-only change. Runtime tests are not rerun because application code/configuration is unchanged.
 
 ## Later coordination
 

@@ -20,7 +20,7 @@ A worldwide platform combining:
 - The owner has ChatGPT Plus and wants Codex to perform development while explaining the work.
 - Develop and run locally with isolated dependencies. Remote development/runtime services are a last resort requiring an explanation of purpose, necessity, free limits and costs, and approval.
 - Start application AI locally through Ollama. No additional paid API usage without explicit approval.
-- Approval is required before each described step. Follow `AGENTS.md` for the full workflow.
+- The owner replaced per-step approvals on 2026-12-06: perform clearly necessary routine work within the active task without repeated permission requests. Follow `AGENTS.md` for remaining approval boundaries and reporting rules.
 
 ## Jobs
 

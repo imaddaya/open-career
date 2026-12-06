@@ -15,28 +15,28 @@ This is a junior developer's learning project intended to grow into a public pro
 - Keep status and explanation together in one bullet, for example: `Django tests — PASSED (8/8). Acceptable: yes; the tested backend behavior works.`
 - Report the practical limits: passing current checks does not establish unimplemented features, load capacity, or production readiness.
 
-## Approval for every step
+## Necessary work and approval boundaries
 
-Before each step:
+The owner updated the workflow on 2026-12-06: do clearly necessary work without repeatedly asking permission. This replaces the original requirement to obtain approval before every step.
 
-1. Explain the purpose and why it is needed.
-2. List the commands, files, settings, checks, and Git actions involved.
-3. Disclose installations, downloads, costs, and external effects, including read-only external requests.
-4. Ask for approval and wait. Approval covers only that described step.
+- Briefly explain the purpose, affected files/commands/checks, and material effects, then perform clearly necessary routine work within the active task. This includes inspections, local edits, appropriate checks/fixes, progress notes, and small coherent local commits after review.
+- Do not ask again for an already authorized action. Continue through required work rather than stopping at each tool call or routine implementation detail.
+- Necessary project dependency operations inside the agreed isolated local environment may proceed within the authorized task; disclose downloads, storage, and network effects first. Do not infer permission for global packages or substantial host-machine changes from permission to edit project code.
+- Ask about genuinely optional choices, unresolved product preferences, new scope, or consequential shared-architecture decisions. Distinguish a required capability from one optional way of implementing it; do not call a preference or convenience mandatory.
+- Still obtain explicit approval for paid API/service use or other costs, public repository creation/publication, pushes/deployments, destructive operations, substantial host changes, or remote development/runtime services. These are not covered merely by being useful to the project.
+- System/sandbox permission prompts may still be required even for owner-authorized actions. Use the required tool approval path; never bypass it. Explain a block if it prevents completion.
 
-An approval may cover a coherent group of explicitly listed operations. Do not repeatedly ask within that approved scope. If scope changes, stop the dependent work and ask again.
-
-Always ask before installations, model downloads, Git initialization or commits, repository creation, pushes, deployments, destructive operations, or changes to shared architecture. Do not treat approval to edit files as approval to commit or push them. Give manual instructions one at a time when the owner must act.
+An explicit task-specific boundary still applies until the owner changes it. Do not expand a discussion-only task into database/model implementation just because the broader product will eventually need it. Give manual instructions one at a time when the owner must act.
 
 Before contacting LinkedIn, companies, or any person, show the recipients and exact message and obtain explicit approval. Do not enable real external email without approval.
 
-After each approved step:
+After each completed step:
 
 - Explain the result and relevant changes concisely.
 - Report checks actually performed, failures, and skipped checks. Never claim a test passed unless it ran and passed.
 - Update `docs/progress.md` whenever project files change, within the approved documentation scope. Disclose any needed expansion of that scope.
-- Show the local commit identifier when a commit was approved and completed.
-- Propose the next small step and wait again.
+- Show the local commit identifier whenever a commit was completed.
+- State the next small step. Continue when it is clearly necessary within the active task; wait only when an unresolved choice or approval boundary above requires owner input.
 
 ## Local environment and costs
 
@@ -71,7 +71,7 @@ Follow `docs/requirements.md`, especially source permissions, sourced salaries, 
 - Checked backend commands are `python manage.py check`, `python manage.py test health --verbosity 2`, and `python -m pip check` inside the project's backend container. Use `docker compose --env-file .env -p open-career-dev -f infra/compose.yaml run --rm --no-deps backend` before each command. Real readiness was separately verified against this project's PostgreSQL service, including stopped-database HTTP 503 and restart recovery. Re-run only checks warranted by changes and obtain the required approval for execution.
 - Pin and lock dependencies in an approved implementation step, then use those reproducible versions.
 - `backend/requirements.txt` records direct inputs. `backend/requirements.lock` pins all six runtime distributions and target-wheel hashes for CPython 3.13/Linux x86_64; the Dockerfile installs binary-only with `--require-hashes`. Python/PostgreSQL manifests are digest-pinned for linux/amd64. Update inputs, lock, and relevant image pins together in an approved step and verify the resulting build/tests. Other platforms require a reviewed lock/image selection.
-- After approval, commit relevant code, tests, and documentation together in a coherent unit. Use frequent meaningful commits, never artificial history or empty/filler commits.
+- Commit relevant code, tests, and documentation together in a coherent unit after appropriate checks/review, within the active authorized task. Routine local commits do not need a separate approval under the updated workflow. Use frequent meaningful commits, never artificial history or empty/filler commits.
 - Inspect the diff and staged filenames before committing. Do not overwrite unrelated work, amend published history, or force-push without specific approval.
 - Ask before pushing, even after a local commit is approved.
 
