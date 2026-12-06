@@ -37,6 +37,7 @@ A worldwide platform combining:
 
 ## Applicants
 
+- Start with a personal email/password account. Identity remains independent of employment; future company hiring memberships grant separate permissions rather than requiring a mutually exclusive recruiter account type. Recruiter features are deferred while the basic applicant account is built.
 - Let applicants review and correct information extracted from their CV.
 - Maintain one truthful master profile and role-focused CV versions.
 - Record the exact CV version submitted for each application.

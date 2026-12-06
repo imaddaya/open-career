@@ -2,7 +2,7 @@
 
 ## Current state
 
-- Phase: local backend foundation built and verified; both Open Career services stopped after checks. Product features and account schema remain unimplemented.
+- Phase: basic personal-account backend implemented and verified; all 33 account/model/health tests and live account flows passed. Account/session schema is initialized locally; both project services are stopped. Frontend, CVs, jobs, and recruiter features remain deferred.
 - Repository location: owner's local `open-career` folder on Windows.
 - Local Git is initialized on `main`. No remote is configured. Use `git log -1` to inspect the latest committed snapshot.
 - Intended public GitHub repository: `imaddaya/open-career`. Owner confirmed it has not been created yet. No repository creation or push is approved.
@@ -157,9 +157,9 @@ No installation, model download, Git initialization, commit, repository creation
 - Runtime checks are not repeated for these documentation-only reporting/status changes. The previously verified application code and runtime inputs are unchanged.
 - Staged review passed: exactly 19 approved files, clean whitespace, no generated credential values in staged content, ignored `.env` excluded, and no unstaged edits. These results are acceptable for the approved local commit. Verify the resulting identifier and clean Git state afterward and report them in chat. No service startup, downloads, remote changes, or push are included.
 
-## Account planning: discussion approved, implementation pending
+## Account planning and implementation scope
 
-Agree the first product feature, account/user-model decision, and shared API/file-ownership boundaries before implementation or migrations. Then prepare task handoffs and isolated worktrees for approved parallel feature chats. GitHub creation and pushing still require separate approval.
+The owner accepted one personal identity independent of employment, then directed us to focus on the basic applicant account and explicitly start implementation. Company hiring memberships remain future work. The implemented account API contract is in `api/accounts.md`; do not build recruiter features merely because future role separation was discussed. Feature chats/worktrees still require agreed task scopes and approval for setup. GitHub creation and pushing still require separate approval.
 
 ## Workflow update and account planning (2026-12-06)
 
@@ -176,3 +176,25 @@ Agree the first product feature, account/user-model decision, and shared API/fil
 Keep this chat as the proposed setup/integration chat. After a tested baseline, prepare specific task handoffs and API contracts, then introduce separate local worktrees and feature branches for approved chats. Integrate one branch at a time; use meaningful verified commits rather than inflated counts.
 
 During parallel work the integration chat owns this progress file. Feature chats update their own task handoffs. Shared instructions and contract changes must be brought into other branches explicitly.
+
+## Completed: basic personal account backend (2026-12-06)
+
+- Workflow policy checkpoint: `90286a4`, `AGENTS.md: Updated approval rules for required work`. Local instructions were saved with a clean working tree; no push.
+- Owner's latest instruction authorized implementation of the basic applicant account, replacing the earlier discussion-only scope for this slice. Email/password login was used as proposed; no employer/company permissions or frontend screens were added.
+- Initial database checks were NOT PASSED while the Docker engine was stopped/starting. Started the already installed Docker Desktop app; retry PASSED. Inspected only Open Career's database public schema and confirmed it contained no tables before initial custom-user migrations. No host installs or resets were needed.
+- Added `accounts.User`, email normalization/case-insensitive database uniqueness, Django password hashing/validation, and a server-controlled unverified-email flag. Public input cannot set privileges, verification, user IDs, or groups.
+- Added CSRF bootstrap, registration, session sign-in/sign-out, and authenticated current-account endpoints under `/api/v1/`. Anonymous mutations also require CSRF, sign-in returns a rotated token, all responses are uncached, and `/me/` cannot select another user's data. Registration does not automatically sign in.
+- Generated the initial account migration through Django's dry-run preview because the source bind mount is read-only, copied the generated operation into source, and verified model/migration consistency. Deliberate migrations initialized only Open Career's account/auth/contenttypes/session tables; no fake migrations, destructive resets, or admin users were used.
+- Django system check — PASSED. Acceptable: no configuration/model errors.
+- Migration drift check — PASSED. Acceptable: no missing model changes.
+- Full suite — PASSED, 33/33 (25 account/model plus 8 health). Acceptable: PostgreSQL-backed cases cover duplicate constraints, invalid inputs/passwords, privilege injection, CSRF and foreign origins, invalid/inactive sign-in, token rotation, session invalidation, and two-user isolation. The disposable test database was removed by the runner.
+- Backend image rebuild/migration application — PASSED. Acceptable: account/migration modules are included by the expanded build-context whitelist; existing locked dependency layers were reused. No new packages were introduced.
+- Live HTTP checks — PASSED. Acceptable: two synthetic users exercised registration, actual default PBKDF2 password storage, invalid/valid sign-in, CSRF rejection, own-account access, separation, and sign-out. Only those test-created user records were removed; no real applicant data was used.
+- Shutdown — PASSED. Acceptable: both Open Career services were stopped after live checks. Existing Docker projects were not used, stopped, deleted, or pruned by this work.
+- Added `docs/api/accounts.md` for frontend integration and updated README, shared instructions, requirements, architecture, and this log. Product limitations are explicit: no email verification/recovery, durable abuse controls, company permissions, CV profiles, or frontend UI yet. Public registration is not ready to expose.
+- Source/documentation checks — PASSED: reviewed code/contract, all 18 changed/new files have clean whitespace/final newlines, all 15 local Markdown links resolve, and generated private credentials are excluded. Acceptable for the necessary local commit. Application checks were not repeated for documentation-only edits. No paid API, external email, deployment, GitHub creation, or push is included.
+- Local commit title: `models.py: Added personal accounts and session authentication`. The resulting identifier and clean Git state are verified and reported in chat; no self-referential commit hash is embedded here.
+
+## Next product slice: not started
+
+Build local applicant registration/sign-in/account screens against `api/accounts.md`. This can become the first separate frontend feature chat once its task handoff, file ownership, worktree, and environment/port allocation are prepared and setup is approved. Account API/settings/migrations remain integration-owned until explicitly reassigned. Complete email ownership/recovery/abuse controls before public account launch.

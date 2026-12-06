@@ -1,6 +1,6 @@
 # Provisional architecture
 
-Status: initial backend foundation built and verified locally on 2026-12-06 under an approved download/build/test step. Both project services were stopped afterward. Future operations and shared architecture changes require their own described approvals.
+Status: backend foundation plus basic personal accounts built and verified locally on 2026-12-06. Custom-user/session migrations have been applied to the project database. Both project services were stopped afterward. Future work follows the necessary-work/approval boundaries in AGENTS.
 
 The owner wants development and application execution on the Windows laptop. Project dependencies must be isolated. Remote development/runtime services are a last resort, with purpose, necessity, free limits, and possible costs explained before approval.
 
@@ -81,7 +81,7 @@ Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local name
 - Backend runs as an unprivileged image user, with a read-only root/source mount, temporary `/tmp`, dropped Linux capabilities, and no-new-privileges. The build context allows only the listed Python source and dependency input files.
 - Initial memory limits are 768 MiB backend and 512 MiB database, with one CPU and 128 processes each. These are starting limits, not benchmark results.
 - Both services use `pull_policy: never` and no restart policy. Explicit image pulls/builds still need approval; `pull_policy` does not prevent a build from accessing package/image registries.
-- No automatic migrations, user creation, seed data, email delivery, or model calls. Decide on the user model before the first application migrations; the included Django auth apps do not implement applicant/employer accounts.
+- No automatic migrations, seed users, external email delivery, or model calls. The later personal-account step added `accounts.User` before the first migrations and applied those migrations deliberately. No recruiter/company accounts are seeded.
 
 `GET /api/health/` is liveness, returning HTTP 200 and `{"status":"ok"}` without a database query. `GET /api/health/ready/` performs `SELECT 1`, returning HTTP 200 and `{"status":"ready"}` for the expected result; database errors or unexpected results return HTTP 503 and only `{"status":"unavailable"}`. These public operational routes are uncached and GET-only (other methods return 405), and disclose no private data or connection errors. They do not prove the application schema or business features are ready. Other future REST Framework APIs require authentication by default.
 
@@ -95,7 +95,21 @@ Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local name
 - Observed idle container memory: backend 86.28 MiB, PostgreSQL 21.8 MiB. This is one idle sample, not a capacity/performance benchmark or a measurement of Docker Desktop/WSL host overhead.
 - Image logical sizes: Python 176,143,134 bytes, PostgreSQL 665,172,756 bytes, backend 261,229,879 bytes. These sizes share layers and must not be summed as unique disk use. C: had approximately 71.68 GiB free after the checks; host activity and Docker storage overhead affect the change from earlier observations.
 - Both Open Career services were stopped with exit code 0. The project volume/network and stopped containers remain; the four pre-existing old containers remained stopped. Nothing was pruned or pushed.
-- Auth/contenttypes/session migrations were deliberately not applied; no accounts or business schema exist. The health check establishes connectivity, not full application/schema readiness. Local AI/GPU inference and production behavior remain untested.
+- At that foundation-only checkpoint, auth/contenttypes/session migrations were deliberately not applied. The subsequent personal-account step below introduced the custom user and applied them. The health check still establishes connectivity, not full application/schema readiness. Local AI/GPU inference and production behavior remain untested.
+
+## Personal account foundation
+
+The owner chose to start with the basic applicant account; hiring access remains future work. `accounts.User` extends AbstractUser with email login and no username. Addresses are trimmed/lowercased and protected by a database lower-email unique constraint. Passwords use Django's configured hashing/validators. Newly registered users have no staff/superuser privileges and truthfully unverified email; API inputs cannot grant these flags.
+
+The [account API contract](api/accounts.md) is the shared frontend boundary: CSRF bootstrap, registration, session sign-in/out, and authenticated current-account access under `/api/v1/`. The API uses the existing cookie/session scheme. Plain Django mutation views enforce CSRF before authentication as well; the private `/me/` view uses the authenticated request identity only. Cookies have SameSite=Lax, session cookies are HttpOnly, and responses are uncached. Unknown input fields are rejected.
+
+Company membership/branch permissions, full applicant profiles/CVs, and business application records are separate future domains; the user does not have a mutually exclusive applicant/recruiter field. Django staff access is not company hiring authorization. No employer can query personal account data through a company endpoint in this slice because company endpoints do not exist yet.
+
+The project public schema was inspected and empty before migration creation. Django's generated initial account migration was copied from its dry-run preview (source is mounted read-only) and checked for model drift. The full suite applied all migrations in a disposable PostgreSQL test database, then removed that database. Deliberate `migrate --noinput` initialized the real local project account/session schema without reset/fake migrations or seeded users.
+
+Verification: all 33 tests passed (25 account/model plus 8 health), as did system checks, migration drift, image rebuild, actual migration application, and real HTTP account flows. The live test checked secure hashing, invalid/valid login, CSRF rejection, separate user identities, and session sign-out for two synthetic users, then removed only those fixture users. Services stopped afterward. No new dependency, real email, old-project change, or paid service was needed.
+
+This slice is local-only: email verification, account recovery/change, durable rate limiting/abuse controls, and public deployment hardening are not implemented. `email_verified=false` is not proof of email ownership. Complete those capabilities and their tests before exposing registration externally.
 
 ## Local AI
 
@@ -131,11 +145,11 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 
 ## Outstanding decisions and checks
 
-1. Local prerequisites, first container build, eight tests, and database failure/recovery checks are complete. Review and obtain approval for the foundation implementation commit.
+1. Basic personal-account implementation and checks are complete; review and commit the coherent change under the active routine-work authorization.
 2. Initial dependency/image downloads, storage allowance, and service lifecycle were approved. Reassess resources before introducing additional services or AI.
 3. Maintain the target-specific hash lock and image digest pins deliberately; verify changed builds and relevant tests under their approved scope.
 4. The loopback port, required configuration, runtime isolation, and database cluster persistence were checked. Container-to-Ollama networking remains deferred.
-5. Define the first product feature, user-model choice, API contract, permission boundaries, and acceptance checks before business-model implementation/migrations.
+5. Personal-account choice and its initial API contract are established. Decide the next product feature and its permissions before introducing more business models; company hiring access remains deferred.
 6. Establish a tested committed baseline and file ownership before parallel feature chats/worktrees.
 7. Select a license, contribution policy, and real-user launch/privacy requirements before public collaboration or launch as applicable.
 

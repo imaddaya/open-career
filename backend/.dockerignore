@@ -7,3 +7,7 @@
 !config/*.py
 !health/
 !health/*.py
+!accounts/
+!accounts/*.py
+!accounts/migrations/
+!accounts/migrations/*.py
