@@ -11,6 +11,7 @@ The project is intended for real users and public development. Local Git is init
 - [Architecture](docs/architecture.md): provisional stack, local setup, and unresolved checks.
 - [Progress](docs/progress.md): completed work, evidence, and the next approval step.
 - [Account API contract](docs/api/accounts.md): routes, session/CSRF flow, privacy boundaries, and frontend integration requirements.
+- [View code and run locally](docs/local-preview.md): VS Code, backend start/stop commands, and current frontend status.
 
 ## Development approach
 
@@ -18,7 +19,7 @@ The project is intended for real users and public development. Local Git is init
 - Start only services required for the current step.
 - Use Ollama for application AI initially; select a model only after local evaluation.
 - Use synthetic data. Keep secrets, real CVs, uploads, recordings, model weights, dependencies, and build outputs outside Git.
-- Obtain approval before each step, including installations, downloads, Git actions, and remote effects.
+- Complete necessary routine work under the current task; ask for optional choices and consequential actions according to `AGENTS.md`.
 - Make small, meaningful commits after approved changes and checks. Never create filler commits to inflate activity.
 
 ## Planned repository layout
@@ -34,11 +35,11 @@ infra/                 Development and deployment configuration
 .github/workflows/     Approved automated checks
 ```
 
-The intended public GitHub repository is `imaddaya/open-career`. It has not been created in this workflow, and no remote is configured. Future commits, GitHub repository creation, and pushing require the corresponding approvals.
+The public source repository is [imaddaya/open-career](https://github.com/imaddaya/open-career), configured locally as `origin`. Local commits and GitHub pushes are separate: a commit saves this laptop's history, and a push publishes those commits. Future pushes require the corresponding approval; routine local work follows `AGENTS.md`.
 
 ## Running the project
 
-The initial download/build/test step is complete. Obtain approval before future builds, downloads, service operations, or Git writes as described in `AGENTS.md`. Existing old-project Docker resources must remain untouched.
+The initial download/build/test step is complete. Follow the necessary-work and approval boundaries in `AGENTS.md` for future operations. Existing old-project Docker resources must remain untouched.
 
 The initial files are:
 

@@ -4,8 +4,8 @@
 
 - Phase: basic personal-account backend implemented and verified; all 33 account/model/health tests and live account flows passed. Account/session schema is initialized locally; both project services are stopped. Frontend, CVs, jobs, and recruiter features remain deferred.
 - Repository location: owner's local `open-career` folder on Windows.
-- Local Git is initialized on `main`. No remote is configured. Use `git log -1` to inspect the latest committed snapshot.
-- Intended public GitHub repository: `imaddaya/open-career`. Owner confirmed it has not been created yet. No repository creation or push is approved.
+- Local Git is initialized on `main`; `origin` points to `https://github.com/imaddaya/open-career.git`. Use `git log -1` for the latest local snapshot and compare it with `origin/main` after a push.
+- The owner created public repository `imaddaya/open-career` and authorized the initial reviewed-history push. Future publication changes/pushes still need the corresponding authorization. A public source repository is not an application deployment.
 - Worktrees and feature chats are not configured or active.
 - Backend baseline checks are complete; future architecture/features require their own agreed scope and approval.
 - Project images are downloaded/built, private ignored `.env` exists, and project containers/volume/network were created. Services are stopped; Docker Desktop itself may remain running.
@@ -198,3 +198,13 @@ During parallel work the integration chat owns this progress file. Feature chats
 ## Next product slice: not started
 
 Build local applicant registration/sign-in/account screens against `api/accounts.md`. This can become the first separate frontend feature chat once its task handoff, file ownership, worktree, and environment/port allocation are prepared and setup is approved. Account API/settings/migrations remain integration-owned until explicitly reassigned. Complete email ownership/recovery/abuse controls before public account launch.
+
+## GitHub publication and local viewing guide (2026-12-06)
+
+- Personal-account implementation commit: `9a168e2`, `models.py: Added personal accounts and session authentication`; verified 18 files committed, clean working tree, and ignored/untracked private `.env`.
+- Owner explicitly requested GitHub publication. Connector identity returned `imaddaya`; repository creation is not supported by that connector. Browser control was stopped by unsupported URL-policy enforcement in the current Windows Firefox browser, so no automated browser creation occurred.
+- Owner created the empty public repository manually. Connector metadata then verified owner/name, public visibility, and push permissions. Added the verified clone URL as local `origin`; `git ls-remote --heads origin` passed with no branches, so no remote history needs overwriting.
+- Publication review — PASSED for the original five commits: historical trees/content contained no generated private credentials, private/runtime paths, or matched private-key/token patterns. This is a targeted review, not a guarantee against every possible sensitive string. Known synthetic test passwords are intentional fixtures, not real credentials.
+- Added `docs/local-preview.md` with installed VS Code folder-opening/code locations and existing backend start/stop/JSON inspection instructions. The frontend is explicitly not built. Updated README/source URL and its outdated per-step approval wording.
+- Necessary local documentation checkpoint: `README.md: Added GitHub and local preview instructions`. The owner-authorized first push follows review of these files and excludes `.env`. Final push status, remote/local commit equality, and clean Git state are verified and reported in chat; inspect GitHub/origin for the resulting published commit.
+- Runtime tests are NOT RUN again for these documentation/remote-configuration changes. Acceptable: no application code, dependencies, schema, or runtime configuration changed; the last 33-test/live checks remain the relevant verified baseline. No services or external email are started and no software is installed.

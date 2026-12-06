@@ -14,7 +14,7 @@ A worldwide platform combining:
 ## Owner and development constraints
 
 - Project and repository folder name: `open-career`; product name: Open Career.
-- Intended GitHub repository: `imaddaya/open-career`, public. Creation and pushing require approval.
+- Public GitHub source repository: [imaddaya/open-career](https://github.com/imaddaya/open-career). Initial publication is owner-authorized; future pushes require the corresponding approval.
 - Development computer: Windows laptop, reported 16 GB RAM, NVIDIA RTX 3050 laptop GPU with 6 GB VRAM, and a 500 GB NVMe SSD. Hardware details and GPU driver are not yet verified.
 - The initial setup check found approximately 72.03 GiB free on C: out of 475.77 GiB. Free space is a dated observation, not a continuing guarantee.
 - The owner has ChatGPT Plus and wants Codex to perform development while explaining the work.
