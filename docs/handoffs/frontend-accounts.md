@@ -1,0 +1,85 @@
+# Frontend personal accounts: task handoff
+
+## Assignment and baseline
+
+- Owner authorization: 2026-12-06, prepare the first frontend feature chat while the original chat coordinates integration.
+- Status: ready for a user-created frontend chat after the integration chat verifies this worktree. Implementation has not started.
+- Application baseline: `6747c123c3186d3c0cbd4c5cc23378d5729adbf1` on `main`.
+- The worktree starts from the later preparation commit that introduces this handoff. Find that checkpoint with `git log -1 --format=%H -- docs/handoffs/frontend-accounts.md` before editing; record it in the results below. Do not reset to the older application baseline.
+- Feature branch: `codex/frontend-accounts`.
+- Feature checkout: `C:\Users\HP\.codex\worktrees\open-career-frontend\open-career`.
+- Integration checkout: `C:\Users\HP\Desktop\projects\open-career`, branch `main`. The frontend chat must never edit there.
+- Contract: [Personal account API v1](../api/accounts.md), Git blob `7f4105531f53b72e53ed18b820fad0e60338d645` at the application baseline. Coordinate any contract change before proceeding.
+
+## Read and verify first
+
+Read `AGENTS.md`, `docs/requirements.md`, `docs/architecture.md`, `docs/progress.md`, this handoff, and the account API contract. Verify `Get-Location`, `git branch --show-current`, `git status --short --branch`, and `git worktree list`. Stop dependent edits if the checkout/branch is wrong or unexpected work is present; report the actual state rather than switching branches in another chat's checkout.
+
+The existing backend has 33 passing tests and live account checks recorded on 2026-12-06. Those results are historical evidence, not frontend or combined-stack verification. No frontend exists at assignment time.
+
+## Goal and visible behavior
+
+Build a local Next.js/React interface using TypeScript and Tailwind CSS, with:
+
+1. Registration with email/password and optional names, followed by explicit sign-in; registration must not pretend the user is already signed in.
+2. Sign-in with clear invalid-credential and connection-error states.
+3. A private account screen showing only the current account's returned fields and a truthful unverified-email state.
+4. Session restoration on refresh, loading states, and sign-out that clears private screen state.
+5. Accessible labels, keyboard use, visible focus, mobile layouts, and restrained Open Career branding. Use CSS and text; no image/model downloads are required.
+
+Use only documented endpoints and fields. Preserve password whitespace. Do not show working password recovery, email verification, recruiter, CV, or job controls when their APIs do not exist. Avoid invented dashboard statistics, candidate scores, and fabricated evidence.
+
+## File ownership
+
+| Owner | Allowed edits |
+| --- | --- |
+| Frontend chat | `frontend/**`, including its package input/lock, tests, local Dockerfile/Compose configuration, and README; this handoff's status/results |
+| Integration chat | `AGENTS.md`, root README/ignore rules/examples, `docs/progress.md`, requirements/architecture/API contracts, `backend/**`, `infra/**`, shared runtime configuration and integration checks |
+
+Do not edit files outside the frontend allocation, including shared dependency locks, settings, migrations, or this handoff's assigned scope. Send needed shared changes to the owner for the integration chat. No editing the main checkout, merging, pushing, deploying, additional chats/agents/worktrees, or changing the API contract is included in this task.
+
+## Local environment allocation
+
+| Resource | Allocation |
+| --- | --- |
+| Frontend Compose project | `open-career-frontend` |
+| Frontend config | `frontend/compose.yaml`, owned by the frontend chat; paths resolve relative to this file |
+| Browser binding | `127.0.0.1:3100`, reserved; recheck availability before starting |
+| Frontend dependencies/build/test output | Project-owned container images/volumes; keep generated outputs and dependencies outside Git |
+| Backend integration project | `open-career-auth-integration`, reserved for integration chat |
+| Backend integration port | `127.0.0.1:8100`, reserved; no PostgreSQL host port |
+| Backend database | A separate Compose-owned database volume/test database, created and operated only by integration chat |
+
+These names/ports are allocations, not running environments. The existing `open-career-dev` database and its private `.env` are not the frontend's test environment. Do not copy that `.env` or run the default shared stack from this worktree. Do not share mutable test data or use other projects' images/containers/volumes as environments.
+
+Choose supported exact frontend package versions and an image pin after checking official compatibility/security documentation. Commit a reproducible lock. Disclose necessary downloads, approximate storage and network effects before doing them; then perform ordinary project dependency work in the isolated local environment under the owner's existing authorization. Tool/sandbox permission prompts still apply. Do not install Windows/global packages, enable remote execution/CI, use paid APIs, or add AI models. Keep frontend telemetry disabled. Choose and record modest service limits; measure actual local memory/storage before assuming the full stack fits.
+
+## API connection and parallel work
+
+- Browser requests must use relative `/api/v1/...` URLs with cookies, `no-store`, and CSRF handling exactly as specified in the contract. Keep passwords and CSRF tokens out of localStorage and logs; keep CSRF tokens in memory and replace them after sign-in.
+- Implement a frontend-local API client and tests using synthetic mocked responses first. Mocks belong only in tests or an explicitly labeled preview; never report mock sign-in as a real backend success.
+- A same-origin browser entry point and reviewed forwarding/cookie/origin handling are required for live testing. Integration chat owns the backend configuration and the decision about how the local frontend forwards API traffic. No live target or forwarding mechanism is approved by this handoff alone.
+- The frontend chat may build the UI and mock tests while integration chat prepares the connection. If forwarding is needed in Next.js configuration, agree the exact arrangement with integration chat before implementing it. Do not disable CSRF, add wildcard CORS/trusted origins, or expose services on the LAN to fix connectivity.
+- Until the integration setup is delivered, record live browser/backend checks as NOT RUN and the task as awaiting integration, not complete. Continue independent UI work while that dependency is pending.
+- Bring integration updates into the feature branch explicitly after coordination. Files do not synchronize between checkouts. Never run parallel migrations or backend tests against the integration chat's mutable database.
+
+## Acceptance and checks
+
+- Production build, TypeScript checks, and the chosen lint checks pass inside the local isolated environment. List actual commands and results.
+- Meaningful frontend tests cover the session/CSRF flow, token rotation, 400 field/generic errors, anonymous `/me/` returning 403, 204 logout without JSON, stale-session state clearing, and connection failures. Do not confuse all 403 responses with an expired session: mutation CSRF failures need an appropriate error/retry path.
+- Forms prevent duplicate submits, display accessible field/general errors, and keep private account content hidden until session restoration succeeds. Private account/session data must not be statically generated or shared through server caches.
+- Inspect mobile and desktop rendering and keyboard behavior using available supported local browser tooling. If unavailable, report NOT RUN with the limitation; do not install host browser software implicitly.
+- Combined live checks, performed with integration chat after its environment is ready, must exercise synthetic registration, explicit login, refresh/restoration, current-account display, logout, failed login, and separate-account isolation. Delete only test-created records through an agreed cleanup procedure.
+- Review the diff/staged paths and ensure no secrets, dependencies, generated builds, or real applicant information are included. Use meaningful local commits in the required format, for example `page.tsx: Added personal account screens`. Never push without separate owner approval.
+- Update this handoff with commit identifiers, commands/results, pending integration needs, and limitations. Do not edit `docs/progress.md` from the frontend branch. Integration chat reviews one branch at a time and reruns relevant checks on the combined result before completion.
+
+For each reported check use PASSED, NOT PASSED, or NOT RUN, state whether it is acceptable for the current stage, and give the fix for unacceptable results. A mock-tested interface is not a fully verified account application or public launch.
+
+## Frontend chat results
+
+- Preparation checkpoint: not yet recorded by frontend chat.
+- Implementation status: not started.
+- Commits: none.
+- Checks: NOT RUN; acceptable for handoff preparation only. No frontend code/runtime exists yet.
+- Integration requests: reviewed same-origin forwarding and an isolated live backend test environment are pending.
+- Remaining limits: no production launch, verification/recovery, abuse controls, jobs, CVs, recruiter access, or AI work in this assignment.

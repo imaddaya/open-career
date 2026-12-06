@@ -6,7 +6,7 @@
 - Repository location: owner's local `open-career` folder on Windows.
 - Local Git is initialized on `main`; `origin` points to `https://github.com/imaddaya/open-career.git`. Use `git log -1` for the latest local snapshot and compare it with `origin/main` after a push.
 - The owner created public repository `imaddaya/open-career` and authorized the initial reviewed-history push. Future publication changes/pushes still need the corresponding authorization. A public source repository is not an application deployment.
-- Worktrees and feature chats are not configured or active.
+- The owner authorized the first frontend feature-chat setup on 2026-12-06. Its worktree/branch and ownership are defined in `handoffs/frontend-accounts.md`; the integration chat verifies creation before directing the owner to start it. No frontend chat or implementation has been started by this setup.
 - Backend baseline checks are complete; future architecture/features require their own agreed scope and approval.
 - Project images are downloaded/built, private ignored `.env` exists, and project containers/volume/network were created. Services are stopped; Docker Desktop itself may remain running.
 - The backend foundation checks completed and the owner approved its local implementation commit on 2026-12-06. Read Git for the latest recorded commit and clean/dirty state. Old-project Docker resources were not modified or reused.
@@ -199,6 +199,8 @@ During parallel work the integration chat owns this progress file. Feature chats
 
 Build local applicant registration/sign-in/account screens against `api/accounts.md`. This can become the first separate frontend feature chat once its task handoff, file ownership, worktree, and environment/port allocation are prepared and setup is approved. Account API/settings/migrations remain integration-owned until explicitly reassigned. Complete email ownership/recovery/abuse controls before public account launch.
 
+The owner subsequently approved this frontend setup. The current assignment and acceptance criteria are in [the frontend handoff](handoffs/frontend-accounts.md); the earlier paragraph describes the pre-approval state.
+
 ## GitHub publication and local viewing guide (2026-12-06)
 
 - Personal-account implementation commit: `9a168e2`, `models.py: Added personal accounts and session authentication`; verified 18 files committed, clean working tree, and ignored/untracked private `.env`.
@@ -208,3 +210,13 @@ Build local applicant registration/sign-in/account screens against `api/accounts
 - Added `docs/local-preview.md` with installed VS Code folder-opening/code locations and existing backend start/stop/JSON inspection instructions. The frontend is explicitly not built. Updated README/source URL and its outdated per-step approval wording.
 - Necessary local documentation checkpoint: `README.md: Added GitHub and local preview instructions`. The owner-authorized first push follows review of these files and excludes `.env`. Final push status, remote/local commit equality, and clean Git state are verified and reported in chat; inspect GitHub/origin for the resulting published commit.
 - Runtime tests are NOT RUN again for these documentation/remote-configuration changes. Acceptable: no application code, dependencies, schema, or runtime configuration changed; the last 33-test/live checks remain the relevant verified baseline. No services or external email are started and no software is installed.
+
+## First frontend chat preparation (2026-12-06)
+
+- Confirmed publication checkpoint `6747c12` and clean local `main` tracking `origin/main`; one existing worktree, no frontend directory or task handoffs. The published six-commit baseline is unchanged by this preparation until the new local checkpoint.
+- Owner accepted the proposed first frontend split and requested notification when another chat is needed. This authorizes its assigned branch/worktree setup, not automatically creating a chat or starting unrelated features.
+- Added `handoffs/frontend-accounts.md` with the application baseline, exact account contract blob, allowed/excluded files, screens, session/CSRF behavior, test expectations, and result reporting. Updated AGENTS to enable only this controlled split and make the frontend handoff the feature chat's progress record.
+- Frontend owns `frontend/**` and its handoff. This integration chat owns all shared/backend/infrastructure files and this progress log. No additional feature tasks are assigned.
+- Allocated frontend project `open-career-frontend`/loopback port 3100 and separate integration project `open-career-auth-integration`/backend port 8100. The port inventory found no listeners on those two ports at inspection; recheck at startup. Names are reserved, not running services. Separate integration database and same-origin forwarding remain integration-owned work, with mock-first frontend development allowed meanwhile.
+- Preparation changes are documentation only. No host packages, dependencies, images, secrets, services, migrations, CI, paid services, remote runtime, or extra agents/chats are started. The existing private `.env` is not copied into the new checkout.
+- Review documentation whitespace/links, staged filenames, secret exclusion, and the worktree's branch/baseline before reporting readiness. Runtime/frontend checks are NOT RUN; acceptable for preparation only. The resulting local documentation commit, checkout creation and clean Git checks are reported in chat. No push is included.

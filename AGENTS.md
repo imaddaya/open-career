@@ -98,9 +98,11 @@ test_jobs.py: Added permission checks
 README.md: Added project foundation and supporting documentation
 ```
 
-## Multiple feature chats: future workflow
+## Multiple feature chats: controlled workflow
 
-Parallel feature work is not enabled yet. Do not start feature chats, agents, branches, or worktrees merely because this section exists; obtain approval for their setup and assigned tasks first.
+The owner authorized preparation of the first frontend feature chat on 2026-12-06. Its scope and ownership are recorded in `docs/handoffs/frontend-accounts.md`. Only that assigned worktree/branch is authorized by this setup. This checkout remains the integration chat's workspace. Do not start additional feature chats, agents, branches, or worktrees merely because this section exists; obtain approval for their setup and assigned tasks first.
+
+During this first split, the frontend chat updates only its handoff and `frontend/`; the integration chat owns `docs/progress.md` and all other shared files. The handoff takes precedence over the general progress-update instruction for that frontend chat. No chat may edit another checkout to work around ownership limits. Coordinate shared changes through this chat and explicitly bring the resulting commits into the feature branch.
 
 When the foundation and environment are ready:
 
