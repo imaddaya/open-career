@@ -3,11 +3,13 @@
 ## Assignment and baseline
 
 - Owner authorization: 2026-12-06, prepare the first frontend feature chat while the original chat coordinates integration.
-- Status: ready for a user-created frontend chat after the integration chat verifies this worktree. Implementation has not started.
+- Status: Codex frontend chat created on 2026-12-08; workspace verification and assignment synchronization precede implementation.
+- Visible chat title: `Open Career frontend accounts`; chat ID `01a25624-887f-7c63-a1d9-04ec22b96456`, host `local`. The owner explicitly authorized the integration chat to send scoped instructions and coordinate this assignment.
 - Application baseline: `6747c123c3186d3c0cbd4c5cc23378d5729adbf1` on `main`.
 - The worktree starts from the later preparation commit that introduces this handoff. Find that checkpoint with `git log -1 --format=%H -- docs/handoffs/frontend-accounts.md` before editing; record it in the results below. Do not reset to the older application baseline.
 - Feature branch: `codex/frontend-accounts`.
-- Feature checkout: `C:\Users\HP\.codex\worktrees\open-career-frontend\open-career`.
+- Active feature checkout: `C:\Users\HP\.codex\worktrees\6bd3\open-career` (Codex-managed).
+- Earlier manual checkout: `C:\Users\HP\.codex\worktrees\open-career-frontend\open-career` is inactive and must not be edited or started. Integration verifies both checkouts clean before releasing the assigned branch there and attaching it in the active checkout; no files/data are deleted or copied.
 - Integration checkout: `C:\Users\HP\Desktop\projects\open-career`, branch `main`. The frontend chat must never edit there.
 - Contract: [Personal account API v1](../api/accounts.md), Git blob `7f4105531f53b72e53ed18b820fad0e60338d645` at the application baseline. Coordinate any contract change before proceeding.
 
@@ -62,6 +64,7 @@ Choose supported exact frontend package versions and an image pin after checking
 - The frontend chat may build the UI and mock tests while integration chat prepares the connection. If forwarding is needed in Next.js configuration, agree the exact arrangement with integration chat before implementing it. Do not disable CSRF, add wildcard CORS/trusted origins, or expose services on the LAN to fix connectivity.
 - Until the integration setup is delivered, record live browser/backend checks as NOT RUN and the task as awaiting integration, not complete. Continue independent UI work while that dependency is pending.
 - Bring integration updates into the feature branch explicitly after coordination. Files do not synchronize between checkouts. Never run parallel migrations or backend tests against the integration chat's mutable database.
+- Before starting this assignment, integration directs a fast-forward to the setup commit recording the active chat/check-out. Verify the expected branch and clean status again. This setup synchronization is allowed; do not merge other changes without coordination.
 
 ## Acceptance and checks
 

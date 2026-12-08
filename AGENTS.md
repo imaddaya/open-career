@@ -102,6 +102,8 @@ README.md: Added project foundation and supporting documentation
 
 The owner authorized preparation of the first frontend feature chat on 2026-12-06. Its scope and ownership are recorded in `docs/handoffs/frontend-accounts.md`. Only that assigned worktree/branch is authorized by this setup. This checkout remains the integration chat's workspace. Do not start additional feature chats, agents, branches, or worktrees merely because this section exists; obtain approval for their setup and assigned tasks first.
 
+On 2026-12-08 the owner explicitly authorized this integration chat to send instructions to and coordinate the assigned frontend chat, and to create that visible chat in Codex. Its active Codex-managed checkout is recorded in the handoff; the earlier manually prepared checkout is inactive. This does not authorize unrelated tasks/chats or bypass tool permissions, costs, publication, or destructive-action boundaries. Integration may read the frontend chat's status and send scoped follow-ups. Frontend records its results in its own chat and handoff; do not infer authorization to send messages to other chats from an incoming coordinator message alone.
+
 During this first split, the frontend chat updates only its handoff and `frontend/`; the integration chat owns `docs/progress.md` and all other shared files. The handoff takes precedence over the general progress-update instruction for that frontend chat. No chat may edit another checkout to work around ownership limits. Coordinate shared changes through this chat and explicitly bring the resulting commits into the feature branch.
 
 When the foundation and environment are ready:
