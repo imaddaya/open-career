@@ -1,4 +1,8 @@
-"""Exercise the local proxy trust boundary without a frontend or database."""
+"""Exercise local proxy/mail configuration boundaries without live providers."""
+
+import os
+import subprocess
+import sys
 
 from django.test import Client, SimpleTestCase, override_settings
 
@@ -58,3 +62,22 @@ class IntegrationOriginTests(SimpleTestCase):
     def test_unlisted_backend_host_is_rejected(self):
         response = self.browser.get("/api/health/", HTTP_HOST="untrusted.example")
         self.assertEqual(response.status_code, 400)
+
+
+class EmailConfigurationTests(SimpleTestCase):
+    def test_smtp_startup_requires_credentials_sender_and_encryption(self):
+        environment = {
+            **os.environ, "DJANGO_SETTINGS_MODULE": "config.settings", "EMAIL_DELIVERY_MODE": "smtp",
+            "EMAIL_HOST": "smtp.example.test", "EMAIL_PORT": "587", "EMAIL_USE_TLS": "true", "EMAIL_USE_SSL": "false",
+            "EMAIL_HOST_USER": "sender@example.com", "EMAIL_HOST_PASSWORD": "SyntheticAppPasswordNotReal",
+            "DEFAULT_FROM_EMAIL": "Open Career <sender@example.com>",
+        }
+        cases = [({}, True), ({"EMAIL_USE_TLS": "false"}, False),
+                 ({"EMAIL_USE_SSL": "true"}, False), ({"EMAIL_HOST_PASSWORD": ""}, False),
+                 ({"DEFAULT_FROM_EMAIL": ""}, False), ({"DEFAULT_FROM_EMAIL": "invalid-sender"}, False),
+                 ({"EMAIL_DELIVERY_MODE": "unknown"}, False)]
+        for changes, valid in cases:
+            with self.subTest(changes=changes):
+                result = subprocess.run([sys.executable, "manage.py", "check"], env={**environment, **changes},
+                                        capture_output=True, text=True, timeout=20)
+                self.assertEqual(result.returncode == 0, valid)

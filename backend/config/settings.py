@@ -1,9 +1,11 @@
 """Local development settings; production deployment requires separate review."""
 
 import os
+from email.utils import parseaddr
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.validators import validate_email
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -81,5 +83,27 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_DELIVERY_MODE = os.environ.get("EMAIL_DELIVERY_MODE", "file")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Open Career <no-reply@example.test>")
+EMAIL_TIMEOUT = 10
+if EMAIL_DELIVERY_MODE == "file":
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = "/var/open-career/outbox"
+elif EMAIL_DELIVERY_MODE == "smtp":
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+    EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "false").lower() == "true"
+    if (not all((EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL.strip()))
+            or "@example.test" in DEFAULT_FROM_EMAIL or not (EMAIL_USE_TLS ^ EMAIL_USE_SSL)):
+        raise ImproperlyConfigured("Configure a verified sender, SMTP credentials and exactly one encrypted SMTP mode.")
+    try:
+        validate_email(parseaddr(DEFAULT_FROM_EMAIL)[1])
+    except (ValidationError, ValueError) as error:
+        raise ImproperlyConfigured("Configure a valid SMTP sender address.") from error
+else:
+    raise ImproperlyConfigured("EMAIL_DELIVERY_MODE must be file or smtp.")
 X_FRAME_OPTIONS = "DENY"

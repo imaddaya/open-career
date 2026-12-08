@@ -9,5 +9,8 @@ urlpatterns = [
     path("auth/register/", views.register, name="register"),
     path("auth/login/", views.sign_in, name="login"),
     path("auth/logout/", views.sign_out, name="logout"),
+    path("auth/verify-email/", views.verify_email, name="verify_email"),
+    path("auth/resend-email/", views.resend_email, name="resend_email"),
+    path("accounts/login-email-code/", views.login_email_code_setting, name="login_email_code_setting"),
     path("accounts/me/", views.MeView.as_view(), name="me"),
 ]

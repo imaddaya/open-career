@@ -25,10 +25,7 @@ class RegistrationSerializer(StrictSerializer):
     last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
 
     def validate_email(self, value):
-        value = User.objects.normalize_email(value)
-        if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("Unable to register with this email.")
-        return value
+        return User.objects.normalize_email(value)
 
     def validate(self, attrs):
         candidate = User(
@@ -54,5 +51,33 @@ class LoginSerializer(StrictSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("id", "email", "first_name", "last_name", "email_verified")
+        fields = ("id", "email", "first_name", "last_name", "email_verified", "login_email_code_enabled")
         read_only_fields = fields
+
+
+class EmailCodeField(serializers.RegexField):
+    def to_internal_value(self, data):
+        if not isinstance(data, str):
+            raise serializers.ValidationError("Use a six-digit string, preserving leading zeros.")
+        return super().to_internal_value(data)
+
+
+class VerificationSerializer(StrictSerializer):
+    verification_id = serializers.UUIDField()
+    code = EmailCodeField(r"\A[0-9]{6}\Z", trim_whitespace=False, write_only=True)
+
+
+class ResendSerializer(StrictSerializer):
+    verification_id = serializers.UUIDField()
+
+
+class BooleanFlag(serializers.BooleanField):
+    def to_internal_value(self, data):
+        if type(data) is not bool:
+            raise serializers.ValidationError("Use a JSON boolean.")
+        return super().to_internal_value(data)
+
+
+class LoginCodeSettingSerializer(StrictSerializer):
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
+    enabled = BooleanFlag()

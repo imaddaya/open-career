@@ -1,7 +1,9 @@
 import json
+import re
 from unittest.mock import patch
 
 from django.conf import settings
+from django.core import mail
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
@@ -48,10 +50,18 @@ class UserModelTests(TestCase):
                 User.objects.create_superuser("admin@example.com", PASSWORD, **{flag: False})
 
 
-@override_settings(ALLOWED_HOSTS=["testserver"])
+@override_settings(ALLOWED_HOSTS=["testserver"], EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class AccountApiTests(TestCase):
     def setUp(self):
         self.client = Client(enforce_csrf_checks=True)
+
+    def create_verified(self, email, password=PASSWORD, **fields):
+        return User.objects.create_user(email, password, email_verified=True, login_email_code_enabled=False, **fields)
+
+    def complete_signup(self, response):
+        self.assertEqual(response.status_code, 201)
+        code = re.search(r"Use ([0-9]{6})", mail.outbox[-1].body).group(1)
+        return self.post("verify_email", {"verification_id": response.json()["verification"]["id"], "code": code})
 
     def csrf(self, client=None):
         client = client or self.client
@@ -74,27 +84,30 @@ class AccountApiTests(TestCase):
             {"email": "Applicant@Example.COM", "password": PASSWORD, "first_name": "Sam"},
         )
         self.assertEqual(response.status_code, 201)
+        self.assertFalse(User.objects.exists())
+        self.assertEqual(self.complete_signup(response).status_code, 200)
         user = User.objects.get()
-        self.assertEqual(
-            response.json(),
-            {"user": {"id": user.pk, "email": "applicant@example.com", "first_name": "Sam",
-                      "last_name": "", "email_verified": False}},
-        )
+        self.assertEqual(user.email, "applicant@example.com")
+        self.assertEqual(user.first_name, "Sam")
+        self.assertTrue(user.email_verified)
         self.assertTrue(user.check_password(PASSWORD))
         self.assertFalse(user.is_staff or user.is_superuser)
         self.assertEqual(self.client.get(reverse("accounts:me")).status_code, 403)
 
     def test_registration_rejects_duplicate_case_variant(self):
-        User.objects.create_user("person@example.com", PASSWORD)
+        self.create_verified("person@example.com")
         response = self.post("register", {"email": "PERSON@example.com", "password": PASSWORD})
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 201)
+        self.assertIn("verification", response.json())
+        self.assertEqual(len(mail.outbox), 0)
         self.assertEqual(User.objects.count(), 1)
 
     def test_registration_handles_concurrent_unique_insert_failure(self):
-        with patch.object(User.objects, "create_user", side_effect=IntegrityError):
-            response = self.post("register", {"email": "person@example.com", "password": PASSWORD})
+        pending = self.post("register", {"email": "person@example.com", "password": PASSWORD})
+        with patch.object(User.objects, "create", side_effect=IntegrityError):
+            response = self.complete_signup(pending)
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json(), {"email": ["Unable to register with this email."]})
+        self.assertEqual(response.json()["code"], "invalid_code")
         self.assertFalse(User.objects.exists())
 
     def test_registration_rejects_invalid_email_and_weak_passwords(self):
@@ -110,7 +123,7 @@ class AccountApiTests(TestCase):
         self.assertFalse(User.objects.exists())
 
     def test_registration_rejects_privilege_and_identity_injection(self):
-        for field in ("is_staff", "is_superuser", "is_active", "email_verified", "id", "groups"):
+        for field in ("is_staff", "is_superuser", "is_active", "email_verified", "id", "groups", "login_email_code_enabled"):
             with self.subTest(field=field):
                 response = self.post(
                     "register", {"email": "person@example.com", "password": PASSWORD, field: True}
@@ -120,16 +133,14 @@ class AccountApiTests(TestCase):
 
     def test_registration_does_not_strip_password_whitespace(self):
         password = "  " + PASSWORD + "  "
-        self.assertEqual(
-            self.post("register", {"email": "person@example.com", "password": password}).status_code,
-            201,
-        )
+        pending = self.post("register", {"email": "person@example.com", "password": password})
+        self.assertEqual(self.complete_signup(pending).status_code, 200)
         user = User.objects.get()
         self.assertTrue(user.check_password(password))
         self.assertFalse(user.check_password(PASSWORD))
 
     def test_anonymous_mutations_require_csrf(self):
-        for endpoint in ("register", "login", "logout"):
+        for endpoint in ("register", "login", "logout", "verify_email", "resend_email", "login_email_code_setting"):
             with self.subTest(endpoint=endpoint):
                 response = self.client.post(
                     reverse(f"accounts:{endpoint}"),
@@ -152,7 +163,7 @@ class AccountApiTests(TestCase):
         self.assertFalse(User.objects.exists())
 
     def test_login_establishes_session_and_returns_only_own_public_account_fields(self):
-        user = User.objects.create_user("person@example.com", PASSWORD)
+        user = self.create_verified("person@example.com")
         response = self.post("login", {"email": "PERSON@EXAMPLE.COM", "password": PASSWORD})
         self.assertEqual(response.status_code, 200)
         self.assertIn("csrfToken", response.json())
@@ -160,12 +171,12 @@ class AccountApiTests(TestCase):
         me = self.client.get(reverse("accounts:me"))
         self.assertEqual(me.status_code, 200)
         self.assertEqual(me.json()["user"]["id"], user.pk)
-        self.assertEqual(set(me.json()["user"]), {"id", "email", "first_name", "last_name", "email_verified"})
+        self.assertEqual(set(me.json()["user"]), {"id", "email", "first_name", "last_name", "email_verified", "login_email_code_enabled"})
         self.assertIn("no-store", me.headers["Cache-Control"])
 
     def test_login_failure_does_not_distinguish_unknown_inactive_and_wrong_password(self):
-        User.objects.create_user("person@example.com", PASSWORD)
-        User.objects.create_user("inactive@example.com", PASSWORD, is_active=False)
+        self.create_verified("person@example.com")
+        self.create_verified("inactive@example.com", is_active=False)
         for email in ("missing@example.com", "inactive@example.com", "person@example.com"):
             with self.subTest(email=email):
                 response = self.post("login", {"email": email, "password": "wrong-password"})
@@ -180,7 +191,7 @@ class AccountApiTests(TestCase):
                 self.assertEqual(self.post("login", payload).status_code, 400)
 
     def test_login_rotates_csrf_and_logout_requires_the_new_token(self):
-        User.objects.create_user("person@example.com", PASSWORD)
+        self.create_verified("person@example.com")
         old_token = self.csrf()
         response = self.client.post(
             reverse("accounts:login"),
@@ -200,7 +211,7 @@ class AccountApiTests(TestCase):
         self.assertEqual(self.client.get(reverse("accounts:me")).status_code, 403)
 
     def test_logout_invalidates_saved_session_cookie(self):
-        User.objects.create_user("person@example.com", PASSWORD)
+        self.create_verified("person@example.com")
         self.post("login", {"email": "person@example.com", "password": PASSWORD})
         saved_session = self.client.cookies[settings.SESSION_COOKIE_NAME].value
         self.assertEqual(self.post("logout", {}).status_code, 204)
@@ -212,8 +223,8 @@ class AccountApiTests(TestCase):
         self.assertEqual(self.post("logout", {}).status_code, 204)
 
     def test_personal_account_access_is_isolated_between_sessions(self):
-        first = User.objects.create_user("first@example.com", PASSWORD)
-        second = User.objects.create_user("second@example.com", PASSWORD)
+        first = self.create_verified("first@example.com")
+        second = self.create_verified("second@example.com")
         other = Client(enforce_csrf_checks=True)
         self.client.force_login(first)
         other.force_login(second)
@@ -226,7 +237,7 @@ class AccountApiTests(TestCase):
 
     def test_anonymous_and_deactivated_accounts_cannot_read_me(self):
         self.assertEqual(self.client.get(reverse("accounts:me")).status_code, 403)
-        user = User.objects.create_user("person@example.com", PASSWORD)
+        user = self.create_verified("person@example.com")
         self.client.force_login(user)
         user.is_active = False
         user.save(update_fields=["is_active"])
@@ -246,7 +257,7 @@ class AccountApiTests(TestCase):
                 self.assertEqual(response.status_code, 415)
 
     def test_get_does_not_create_or_authenticate_or_sign_out_accounts(self):
-        for endpoint in ("register", "login", "logout"):
+        for endpoint in ("register", "login", "logout", "verify_email", "resend_email", "login_email_code_setting"):
             with self.subTest(endpoint=endpoint):
                 self.assertEqual(self.client.get(reverse(f"accounts:{endpoint}")).status_code, 405)
         self.assertFalse(User.objects.exists())

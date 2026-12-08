@@ -11,3 +11,7 @@
 !accounts/*.py
 !accounts/migrations/
 !accounts/migrations/*.py
+!accounts/management/
+!accounts/management/*.py
+!accounts/management/commands/
+!accounts/management/commands/*.py

@@ -15,6 +15,14 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a private POSTGRES_PASSWORD in the root .env file}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      EMAIL_DELIVERY_MODE: ${EMAIL_DELIVERY_MODE:-file}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+      EMAIL_USE_SSL: ${EMAIL_USE_SSL:-false}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Open Career <no-reply@example.test>}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     volumes:
@@ -22,6 +30,7 @@ services:
         source: ../backend
         target: /app
         read_only: true
+      - email-outbox:/var/open-career/outbox
     depends_on:
       db:
         condition: service_healthy
@@ -60,3 +69,4 @@ services:
 
 volumes:
   postgres-data:
+  email-outbox:
