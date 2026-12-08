@@ -1,8 +1,3 @@
-import type { NextConfig } from "next";
+import { serverConfig } from "./lib/server-config";
 
-const config: NextConfig = {
-  poweredByHeader: false,
-  // API forwarding is intentionally pending integration review.
-};
-
-export default config;
+export default serverConfig(process.env.OPEN_CAREER_API_ORIGIN);

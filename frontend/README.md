@@ -16,7 +16,23 @@ docker compose -p open-career-frontend -f frontend/compose.yaml up -d frontend
 docker compose -p open-career-frontend -f frontend/compose.yaml stop frontend
 ```
 
-Browser: `http://127.0.0.1:3100`. Check port availability before starting. The default stack has **no API forwarding**. It displays a connection/service failure when session restoration cannot reach the backend; it never substitutes mock authentication. Live integration remains pending the integration chat's reviewed forwarding/network setup.
+Browser: `http://127.0.0.1:3100`. Check port availability before starting. The default stack has **no API forwarding**. It displays a connection/service failure when session restoration cannot reach the backend; it never substitutes mock authentication.
+
+## Optional local backend connection
+
+Follow the committed [integration guide](../docs/integration/accounts-local.md). Integration owns backend startup/shutdown, migrations and synthetic test cleanup. Start this frontend mode only during its coordinated live-test window; do not start or modify that backend yourself.
+
+```powershell
+docker compose -p open-career-frontend -f frontend/compose.yaml -f frontend/compose.integration.yaml config --quiet
+docker compose -p open-career-frontend -f frontend/compose.yaml -f frontend/compose.integration.yaml up -d frontend
+docker compose -p open-career-frontend -f frontend/compose.yaml -f frontend/compose.integration.yaml stop frontend
+```
+
+The optional override sets server-only `OPEN_CAREER_API_ORIGIN=http://backend:8000` and joins the existing `open-career-auth-integration_frontend-api` network plus the frontend's own network. It never joins PostgreSQL's private network. The target is restricted to that exact reviewed value; unset disables forwarding and any other value fails configuration. No browser-supplied target, wildcard trust, CORS change, or Origin rewriting is introduced.
+
+Next.js [external rewrites](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites) proxy only `/api/v1/:path*`; `skipTrailingSlashRedirect` preserves the API's trailing slash. Cookies, Origin, CSRF headers, response status, no-store and Set-Cookie behavior must be verified against the real backend before reporting live success. [allowedDevOrigins](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins) adds only `127.0.0.1` for development assets (Next matches hostname only); Django enforces the exact browser origin including port. Use `http://127.0.0.1:3100`, not `localhost`.
+
+The environment is read when Next loads its configuration. Production rewrites are resolved at build time: provide the reviewed value during `npm run build` as well. For the Docker `production` target, pass `--build-arg OPEN_CAREER_API_ORIGIN=http://backend:8000`; omitting it packages the default disconnected mode. The supplied optional Compose mode runs the local development server; it is not a production deployment.
 
 Source is copied into the image. Rebuild after changes. Use the `production` Docker target to package a production build; this is not a deployment setup. Compose limits the single service to 2 GiB RAM, 2 CPUs and 256 processes. Node's JavaScript heap limit is 1536 MiB. Run checks sequentially on this laptop. No backend or database is started by this Compose file. No telemetry, remote fonts, external images or analytics are used.
 

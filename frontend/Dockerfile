@@ -9,6 +9,7 @@ USER node
 CMD ["npm", "run", "dev"]
 
 FROM workspace AS production
+ARG OPEN_CAREER_API_ORIGIN
 RUN npm run build
 ENV NODE_ENV=production
 CMD ["npm", "start"]
