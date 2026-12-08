@@ -38,6 +38,7 @@ A worldwide platform combining:
 ## Applicants
 
 - Start with a personal email/password account. Identity remains independent of employment; future company hiring memberships grant separate permissions rather than requiring a mutually exclusive recruiter account type. Recruiter features are deferred while the basic applicant account is built.
+- Signup must verify an emailed six-digit code within 30 minutes before an active account is created. Resends invalidate all previous codes. Email codes for login are enabled by default and can be enabled/disabled through password-plus-email-confirmed account settings. Follow `docs/api/email-verification.md` for the approved v2 flow, throttles and private delivery boundary.
 - Let applicants review and correct information extracted from their CV.
 - Maintain one truthful master profile and role-focused CV versions.
 - Record the exact CV version submitted for each application.

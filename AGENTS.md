@@ -110,6 +110,8 @@ On 2026-12-08 the owner explicitly authorized this integration chat to send inst
 
 During this first split, the frontend chat updates only its handoff and `frontend/`; the integration chat owns `docs/progress.md` and all other shared files. The handoff takes precedence over the general progress-update instruction for that frontend chat. No chat may edit another checkout to work around ownership limits. Coordinate shared changes through this chat and explicitly bring the resulting commits into the feature branch.
 
+The initial account-screen assignment is complete. The owner next assigned email verification on 2026-12-08; the same frontend chat/worktree may now edit `frontend/**` and results in `docs/handoffs/frontend-email-verification.md` under `docs/api/email-verification.md`. Integration owns all backend/schema/contract/SMTP setup and publication. No additional chat or branch is authorized by this continuation.
+
 When the foundation and environment are ready:
 
 1. Establish a committed baseline and shared API contracts before splitting dependent work.
