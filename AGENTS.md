@@ -19,6 +19,8 @@ This is a junior developer's learning project intended to grow into a public pro
 
 The owner updated the workflow on 2026-12-06: do clearly necessary work without repeatedly asking permission. This replaces the original requirement to obtain approval before every step.
 
+The owner reinforced this on 2026-12-08: proceed with safe local work without permission questions. For the assigned task, use judgment and continue routine inspections, edits, fixes, isolated dependency downloads/builds, project-only service startup/shutdown, checks, documentation and reviewed local commits. Explain material effects briefly; do not turn that notice into another approval request. This preference applies to both integration and the assigned frontend chat. It does not remove required tool/sandbox prompts or the existing explicit boundaries for costs, publication, destructive changes, substantial host changes, remote runtimes and external contact below.
+
 - Briefly explain the purpose, affected files/commands/checks, and material effects, then perform clearly necessary routine work within the active task. This includes inspections, local edits, appropriate checks/fixes, progress notes, and small coherent local commits after review.
 - Do not ask again for an already authorized action. Continue through required work rather than stopping at each tool call or routine implementation detail.
 - Necessary project dependency operations inside the agreed isolated local environment may proceed within the authorized task; disclose downloads, storage, and network effects first. Do not infer permission for global packages or substantial host-machine changes from permission to edit project code.
