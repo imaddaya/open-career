@@ -1,6 +1,6 @@
 # Personal account API
 
-Status: updated on 2026-12-08 for implemented [email verification flow v2](email-verification.md). That contract defines all challenge responses, limits and errors and takes precedence for signup/login/security settings. Local browser and forwarded API checks passed; real SMTP inbox delivery is pending. See the [preview guide](../local-preview.md).
+Status: updated on 2026-12-08 for implemented [email verification flow v2](email-verification.md). That contract defines all challenge responses, limits and errors and takes precedence for signup/login/security settings. Local browser and forwarded API checks passed; the owner confirmed receipt of the SMTP transport test. See the [preview guide](../local-preview.md).
 
 ## Scope and ownership
 
@@ -74,7 +74,7 @@ All account/CSRF responses use `Cache-Control: no-store`. Default local delivery
 - Passed: real HTTP sign-up/sign-in/out for two synthetic users, real default password hashing, invalid credentials, CSRF rejection, private account separation, and fixture cleanup. Initial migrations applied to the previously empty project schema; no reset/fake migration was used. Both services stopped after testing.
 - Frontend integration passed on 2026-12-08: real browser registration followed by explicit login, invalid credentials, account display, refresh/restoration and logout; actual Next.js forwarding with two isolated HTTP cookie jars, CSRF rotation/rejection, multiple Set-Cookie headers, uncached responses and isolated logout. Desktop/mobile and keyboard smoke inspections also ran. Synthetic test accounts were cleaned; this is not a full accessibility or production-security audit.
 - Email-code milestone: 60 backend tests under integration settings, 59 under original settings before the final transport-validation test, and 53 frontend tests passed. Actual forwarded signup, replacement/expiry/cooldown, login, session-bound setting changes, CSRF and two-account isolation checks passed. Browser signup/login code entry, restoration, cancellation and logout passed. These supersede the historical v1 flow above; [progress](../progress.md) records the evidence.
-- Not implemented/accepted yet: actual SMTP inbox delivery, password recovery/change, public-launch abuse/enumeration review, recruiter/company permissions, and full applicant profiles/CVs. SMTP sender authentication passed and Gmail accepted one owner-approved test; inbox receipt is still unconfirmed.
+- Not implemented/accepted yet: real signup/login inbox-code acceptance, password recovery/change, public-launch abuse/enumeration review, recruiter/company permissions, and full applicant profiles/CVs. SMTP sender authentication passed and Gmail accepted one owner-approved test; the owner confirmed receipt of that transport test.
 - Passing this slice does not establish production readiness, full applicant-data isolation, or performance under load. Those features require their own implementations and tests.
 
 Technical basis: [Django custom users](https://docs.djangoproject.com/en/5.2/topics/auth/customizing/), [Django authentication](https://docs.djangoproject.com/en/5.2/topics/auth/default/), [CSRF guidance](https://docs.djangoproject.com/en/5.2/howto/csrf/), [REST Framework session authentication](https://www.django-rest-framework.org/api-guide/authentication/).

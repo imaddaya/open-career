@@ -2,7 +2,7 @@
 
 Open Career is a planned worldwide platform for job discovery, truthful applicant profiles, private application tracking, and evidence-based career guidance, with participating employers providing application status and useful feedback.
 
-The project is intended for real users and public development. The local Next.js and Django/PostgreSQL account flow includes mandatory signup email codes, optional login codes, protected security settings, session restoration, sign-out and own-account access. Checks passed on 2026-12-08: 60 backend tests under integration settings, 53 frontend tests, type/lint/build checks and real browser/forwarded API smoke checks. Email uses a private local outbox by default. On the configured laptop, owner-approved SMTP is active and Gmail accepted one test message; inbox receipt awaits confirmation. This is local development, not a public deployment. Job discovery, CVs, AI, employer features and public-launch hardening remain future work.
+The project is intended for real users and public development. The local Next.js and Django/PostgreSQL account flow includes mandatory signup email codes, optional login codes, protected security settings, session restoration, sign-out and own-account access. Checks passed on 2026-12-08: 60 backend tests under integration settings, 53 frontend tests, type/lint/build checks and real browser/forwarded API smoke checks. Email uses a private local outbox by default. On the configured laptop, owner-approved SMTP is active and Gmail accepted one test message; the owner confirmed receipt of that transport test. This is local development, not a public deployment. Job discovery, CVs, AI, employer features and public-launch hardening remain future work.
 
 ## Start here
 
@@ -99,7 +99,7 @@ Initial public operational endpoints (available when the project services are st
 
 Health responses are not cached and expose no private data or database exception details. Unsupported HTTP methods return 405. Future REST Framework endpoints require authentication by default; operational health checks are intentionally public.
 
-This is local development using Django's and Next.js's development servers. The six backend runtime distributions remain version/hash locked for CPython 3.13/Linux x86_64; Python/PostgreSQL images are digest-pinned. The frontend has its own exact package inputs, integrity lock and pinned Node image; see its [README](frontend/README.md). Verification, durable authentication limits and encrypted SMTP configuration are implemented. Actual SMTP delivery, account recovery, public abuse/security review, CV processing, jobs, AI and background workers remain pending; public account registration/production deployment is not ready.
+This is local development using Django's and Next.js's development servers. The six backend runtime distributions remain version/hash locked for CPython 3.13/Linux x86_64; Python/PostgreSQL images are digest-pinned. The frontend has its own exact package inputs, integrity lock and pinned Node image; see its [README](frontend/README.md). Verification, durable authentication limits and encrypted SMTP configuration are implemented. Real signup/login inbox-code acceptance, account recovery, public abuse/security review, CV processing, jobs, AI and background workers remain pending; public account registration/production deployment is not ready.
 
 ## Contributing and licensing
 
