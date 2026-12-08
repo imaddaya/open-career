@@ -112,6 +112,8 @@ During this first split, the frontend chat updates only its handoff and `fronten
 
 The initial account-screen assignment is complete. The owner next assigned email verification on 2026-12-08; the same frontend chat/worktree may now edit `frontend/**` and results in `docs/handoffs/frontend-email-verification.md` under `docs/api/email-verification.md`. Integration owns all backend/schema/contract/SMTP setup and publication. No additional chat or branch is authorized by this continuation.
 
+After the owner reported successful real signup, the next scoped continuation is visible signup password requirements. The same frontend chat may edit `frontend/**` and results in `docs/handoffs/frontend-passwords.md` under the updated account contract. Integration owns all backend/shared files, live preview lifecycle and publication; use the new handoff instead of editing earlier completed results. No additional chat or branch is assigned.
+
 When the foundation and environment are ready:
 
 1. Establish a committed baseline and shared API contracts before splitting dependent work.

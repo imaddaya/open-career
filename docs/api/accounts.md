@@ -42,7 +42,7 @@ All paths end in `/`. JSON request fields outside the documented inputs are reje
 | `POST /api/v1/auth/logout/` | No required body | 204, empty body; current session cleared | CSRF required; idempotent |
 | `GET /api/v1/accounts/me/` | None | 200: `{"user":{...}}` | Current verified active session only |
 
-Input limits: email 254 characters, password 128 characters, names 150 characters each. Registration runs Django's configured minimum-length, common/numeric password, and similarity validators. Password whitespace is preserved. Django hashes passwords; no plaintext password is stored. Users created via public registration are not staff/superusers.
+Input limits: email 254 characters, signup password 15–128 characters, names 150 characters each. Registration rejects common passwords, entirely numeric passwords and passwords too similar to supplied names/email using Django's validators. Spaces and passphrases are allowed; there is no required uppercase/digit/symbol combination. Password whitespace is preserved. Login and security-setting confirmation accept existing passwords up to 128 characters without applying the new signup minimum. Django hashes passwords; no plaintext password is stored. Users created via public registration are not staff/superusers. Length-based guidance follows [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html); no password or account data is sent to an external strength-check service.
 
 There is no user-list, arbitrary-user detail, profile editing, email/password change, or company access endpoint in this slice. `/me/` always uses the authenticated request user; a supplied `user_id` query does not select another account.
 

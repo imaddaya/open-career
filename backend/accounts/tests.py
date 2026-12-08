@@ -131,6 +131,37 @@ class AccountApiTests(TestCase):
                 self.assertEqual(response.status_code, 400)
         self.assertFalse(User.objects.exists())
 
+    def test_signup_password_policy_rejects_weak_inputs_without_sending_mail(self):
+        for password, expected in (
+            ("Cedar!River927", "at least 15"),
+            ("Q7!" * 43, "128"),
+            ("password", "too common"),
+            ("123456789012345", "entirely numeric"),
+            ("alexandercypress", "too similar"),
+        ):
+            with self.subTest(expected=expected):
+                response = self.post("register", {
+                    "email": "person@example.test", "first_name": "AlexanderCypress", "password": password,
+                })
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(expected, " ".join(response.json()["password"]))
+        self.assertFalse(User.objects.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_signup_accepts_password_length_boundaries_and_passphrases(self):
+        for index, password in enumerate(("Cedar!River927x", "qJ7!" * 32, "silver meadow lantern voyage")):
+            with self.subTest(length=len(password)):
+                response = self.post("register", {"email": f"policy-{index}@example.test", "password": password})
+                self.assertEqual(response.status_code, 201)
+        self.assertFalse(User.objects.exists())
+        self.assertEqual(len(mail.outbox), 3)
+
+    def test_existing_short_password_still_authenticates(self):
+        self.create_verified("legacy@example.test", password="Old!739abc")
+        response = self.post("login", {"email": "legacy@example.test", "password": "Old!739abc"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["email"], "legacy@example.test")
+
     def test_registration_does_not_strip_password_whitespace(self):
         password = "  " + PASSWORD + "  "
         pending = self.post("register", {"email": "person@example.com", "password": password})
