@@ -1,6 +1,6 @@
 # Open Career frontend
 
-Local personal-account interface: registration, explicit sign-in, session restoration, current-account details, and sign-out. Email verification/recovery, recruiter access, CVs and jobs are not implemented.
+Local personal-account interface: signup email verification, explicit sign-in with optional email codes, session restoration, current-account/security settings, and sign-out. Email-code behavior follows [flow v2](../docs/api/email-verification.md). Recovery, recruiter access, CVs and jobs are not implemented. Real delivery and combined v2 browser checks await integration; mock test success is not proof of SMTP/inbox delivery.
 
 ## Isolated commands
 
@@ -38,11 +38,15 @@ Source is copied into the image. Rebuild after changes. Use the `production` Doc
 
 ## Authentication behavior
 
-- Requests use relative `/api/v1/.../` paths, same-origin cookies and `cache: no-store` according to [account API v1](../docs/api/accounts.md).
-- CSRF tokens stay in a client instance's memory. Successful sign-in replaces the old token. CSRF failures offer a deliberate retry with a new token; mutations are never automatically repeated.
-- Password values retain whitespace and are not stored in browser storage or logged. Browser/password-manager autofill uses standard autocomplete hints.
-- Registration shows a confirmation followed by a separate sign-in form. It does not render the registration response as a signed-in session.
-- Restoration starts with no private content. Refresh and returning focus recheck the current account. Stale responses cannot overwrite a newer identity. Logout immediately hides account details; a failed logout explicitly requires retry rather than claiming the server session has ended.
+- Requests use relative `/api/v1/.../` paths, same-origin cookies and `cache: no-store`. [Flow v2](../docs/api/email-verification.md) replaces the original signup/login transitions; unchanged session/CSRF rules remain in [account API v1](../docs/api/accounts.md).
+- Signup requests a challenge, not a user/session. After confirming its six-digit emailed code, the user explicitly signs in. New accounts default to login email codes enabled; the UI displays only the server-returned setting.
+- Login HTTP 202 shows the shared code screen without account details. Only a final verified response establishes the displayed identity. Verified accounts with login codes disabled may sign in directly with HTTP 200.
+- Changing the login-code preference requires the current password and a separate `login_setting` code. The preference updates only from the successful verification response. Canceling restores the server's current account; it does not change the preference.
+- Password whitespace and leading-zero codes are preserved. Password/code fields clear on submission, including errors. Challenges, codes and CSRF tokens are never saved in browser storage or logged; only current non-secret challenge metadata remains in component memory. Browser/password-manager autofill uses standard autocomplete hints.
+- CSRF tokens stay in a client instance's memory. Both direct login and final login-code verification replace the old token. CSRF failures offer deliberate retry with a fresh token; missing-session authorization failures have separate wording. Mutations are never automatically repeated.
+- The code screen displays countdowns from the server timestamps, labeled as a device-clock estimate. The server decides validity; a local clock estimate alone does not prevent submission. Server-expired/locked challenges require resend/restart. Resend updates ID/times only after success; a failed delivery leaves the previous challenge selected. HTTP 429 disables retry/resend until its reported delay ends. Signing out remains possible after a code-request limit.
+- Focus/history/visibility restoration is suspended during challenges and security-setting entry, and during mutations. Stale session responses cannot overwrite an unfinished challenge or newer identity. Passwords are absent from the code screen. Reload loses the in-memory challenge and checks only the server-authorized session; unfinished signup/login creates no session. Start again if signed out.
+- Restoration starts with no private content. Logout immediately hides account details; a failed logout explicitly requires retry rather than claiming the server session has ended. Cancel is disabled while a mutation is in flight, so an in-flight final verification cannot be mistaken for a canceled request.
 - Only documented returned account fields are displayed. No account data is fetched during server rendering or stored in a shared server cache. The route is dynamic; account/API fetches are uncached.
 
 ## Reproducible dependencies
@@ -53,4 +57,4 @@ Version review on 2026-12-08 used npm package metadata plus [Next.js installatio
 
 Next.js has [announced security patches for 2026-12-15](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026). Review/update the lock and image checks when published, before any public exposure. A local build or clean audit does not establish production readiness.
 
-Tests use only synthetic mocked data. They verify client protocol behavior and UI transitions, not real server sessions, browser cookie forwarding, or backend isolation. Combined live tests require the separately managed integration backend and remain mandatory before this assignment is complete.
+Tests use only synthetic mocked data/codes. They verify protocol transitions, token rotation, replacement IDs, delivery/expiry/lock/rate-limit errors, cooldowns, secret-field clearing, cancellation and restoration races. They do not send mail or expose the local outbox. Combined flow-v2 browser/mail tests require the separately managed integration backend and explicit test window; they remain mandatory before the new flow is accepted. SMTP credentials belong only to ignored backend configuration and never this frontend.

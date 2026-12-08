@@ -67,6 +67,13 @@ h2:focus { outline: none; }
 .verification { display: flex; gap: 10px; align-items: start; padding: 14px; background: #f2f3e9; border-radius: 7px; margin: 22px 0; font-size: 12px; }
 .verification > span { font-size: 20px; line-height: 1; }
 .verification p { font-size: 11px; margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+.security-setting { border-top: 1px solid #e5e8dd; padding: 18px 0 24px; }
+.security-setting h3 { font-size: 13px; margin: 0 0 9px; font-weight: 700; }
+.security-setting p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0 0 10px; }
+.security-setting button { font-size: 12px; }
+.challenge-email { display: block; overflow-wrap: anywhere; margin-top: 8px; color: var(--ink); }
+.code-clock { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--green); }
+input[name="code"] { letter-spacing: .25em; font-variant-numeric: tabular-nums; }
 .site-footer { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 10px; border-top: 1px solid #d9ded2; padding: 23px 0 26px; }
 .skip-link { position: absolute; left: 16px; top: -100px; padding: 12px; background: white; z-index: 5; }
 .skip-link:focus { top: 10px; }
