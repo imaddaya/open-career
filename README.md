@@ -35,7 +35,7 @@ infra/                 Development and deployment configuration
 .github/workflows/     Approved automated checks
 ```
 
-The public source repository is [imaddaya/open-career](https://github.com/imaddaya/open-career), configured locally as `origin`. Local commits and GitHub pushes are separate: a commit saves this laptop's history, and a push publishes those commits. Future pushes require the corresponding approval; routine local work follows `AGENTS.md`.
+The public source repository is [imaddaya/open-career](https://github.com/imaddaya/open-career), configured locally as `origin`. Local commits and GitHub pushes are separate: a commit saves this laptop's history, and a push publishes those commits. Integration is authorized to publish meaningful reviewed/tested milestones under `AGENTS.md`; this does not deploy the website.
 
 ## Running the project
 
