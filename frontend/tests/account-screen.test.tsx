@@ -21,9 +21,9 @@ async function signedOut(client = new AccountsClient()) {
   await screen.findByRole("heading", { name: "Welcome back" });
   return client;
 }
-async function credentials() {
+async function credentials(password = "  pass phrase  ") {
   await userEvent.type(screen.getByLabelText("Email address"), sam.email);
-  await userEvent.type(screen.getByLabelText("Password"), "  pass phrase  ");
+  await userEvent.type(screen.getByLabelText("Password"), password);
 }
 async function pendingLogin(client: AccountsClient, verification = challenge()) {
   vi.spyOn(client, "login").mockResolvedValue({ kind: "verification", verification });
@@ -60,9 +60,9 @@ describe("email verification account screens", () => {
     const login = vi.spyOn(client, "login");
     await userEvent.click(screen.getByRole("button", { name: "Create an account" }));
     await userEvent.type(screen.getByLabelText("First name", { exact: false }), "Sam");
-    await credentials();
+    await credentials("  long pass phrase  ");
     await userEvent.click(screen.getByRole("button", { name: "Request signup code" }));
-    expect(register).toHaveBeenCalledWith({ email: sam.email, password: "  pass phrase  ", first_name: "Sam", last_name: "" });
+    expect(register).toHaveBeenCalledWith({ email: sam.email, password: "  long pass phrase  ", first_name: "Sam", last_name: "" });
     await screen.findByRole("heading", { name: "Confirm your email" });
     expect(screen.getByText(/If this address can be registered/)).toBeVisible();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
