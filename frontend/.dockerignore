@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!next-env.d.ts
+!next.config.ts
+!postcss.config.mjs
+!eslint.config.mjs
+!vitest.config.ts
+!app/
+!app/**
+!lib/
+!lib/**
+!tests/
+!tests/**

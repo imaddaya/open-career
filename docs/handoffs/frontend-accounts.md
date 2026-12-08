@@ -80,9 +80,17 @@ For each reported check use PASSED, NOT PASSED, or NOT RUN, state whether it is 
 
 ## Frontend chat results
 
-- Preparation checkpoint: not yet recorded by frontend chat.
-- Implementation status: not started.
-- Commits: none.
-- Checks: NOT RUN; acceptable for handoff preparation only. No frontend code/runtime exists yet.
+- Preparation checkpoint: `40bed07c28cfb3b93ea5a8a87100212c29dc4958`, verified clean on `codex/frontend-accounts` in the assigned Codex-managed checkout before edits on 2026-12-08. Account contract blob remains `7f4105531f53b72e53ed18b820fad0e60338d645`.
+- Implementation status: account UI/client/mock tests and isolated frontend configuration independently validated. Reviewed integration guide from `373e9b7`; optional forwarding will follow this frontend checkpoint and coordinated merge. Task is awaiting live integration, not complete.
+- Commits: the initial implementation checkpoint uses `account-screen.tsx: Added personal account interface and isolated checks`; resulting identifier is reported in chat and will be recorded in the next results update. No push.
+- Workspace/contract checks — PASSED; acceptable: assigned branch/path/baseline matched, starting tree was clean, and account contract is unchanged.
+- Dependency setup — PASSED; acceptable: exact versions/lock and Linux/amd64 Node image digest recorded, locked install completed in the project image without host installation or lifecycle scripts. Replaced unsupported ESLint 9 and incompatible bundled lint peers with ESLint 10 plus supported direct plugins. Next.js security update announced for 2026-12-15 must be reviewed when available.
+- Resource sample: C: free approximately 76.4 GiB before downloads; Docker engine memory 7.575 GiB; host available physical memory approximately 349 MiB after Docker startup. The frontend service is limited to 2 GiB/2 CPUs/256 processes and checks run sequentially. These are point-in-time observations, not capacity guarantees.
+- Mock tests — PASSED (23/23): `docker compose -p open-career-frontend -f frontend/compose.yaml run --rm --no-deps frontend npm test`. Acceptable for protocol/UI transitions only. First run was 22/23: delayed heading focus interrupted first-name typing; layout-phase focus fixed the regression, and rerun passed without the initial module/cache warnings.
+- TypeScript — PASSED: same container command prefix with `npm run typecheck`. Acceptable: application and tests type-check. Initial test query options were invalid; corrected options and rerun passed.
+- Lint — PASSED: same prefix with `npm run lint` (zero warnings). Acceptable: TypeScript, React Hooks and Next rules passed. Initial synchronous-effect state updates/internal anchor were corrected before successful rerun.
+- Production build — PASSED: same prefix with `npm run build`. Acceptable: Next.js compiled and type-checked; `/` is dynamic and private identity is never prerendered. Build ran within the Compose resource limits. No live backend was used.
+- Dependency tree/audit — PASSED: same prefix with `npm ls --all` and `npm audit --audit-level=high`; audit reported zero vulnerabilities on 2026-12-08. Optional packages for other platforms/features are intentionally absent. This does not establish absence of unpublished vulnerabilities or production readiness.
+- Browser/mobile/keyboard and combined live account checks — NOT RUN yet; live tests await reviewed forwarding and the isolated backend. Mock success cannot establish server/cookie/isolation behavior.
 - Integration requests: reviewed same-origin forwarding and an isolated live backend test environment are pending.
 - Remaining limits: no production launch, verification/recovery, abuse controls, jobs, CVs, recruiter access, or AI work in this assignment.
