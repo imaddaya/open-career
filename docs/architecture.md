@@ -39,7 +39,7 @@ Stack documentation was reviewed on 2026-12-04, with a version/image review on 2
 | Psycopg | `psycopg[binary]==3.3.9` | [Package release](https://pypi.org/project/psycopg/) |
 | PostgreSQL image | `postgres:17.12-trixie` | [Official Docker image definitions](https://github.com/docker-library/official-images/blob/master/library/postgres), [version support](https://www.postgresql.org/support/versioning/) |
 
-The earlier local inventory found `postgres:17` containing 17.10, not the selected 17.12 patch, and no standalone Python base image. The owner instructed us to leave all old-project images/containers/data untouched and not use their environments. The selected official images were downloaded by digest for Open Career; no old application image or database volume is referenced. Future downloads still require disclosure and approval.
+The earlier local inventory found `postgres:17` containing 17.10, not the selected 17.12 patch, and no standalone Python base image. The owner instructed us to leave all old-project images/containers/data untouched and not use their environments. The selected official images were downloaded by digest for Open Career; no old application image or database volume is referenced. Necessary isolated downloads within an assigned task require disclosure of network/storage effects and any tool-required prompt, under the updated AGENTS workflow; do not add a separate chat approval for routine local work.
 
 ## Proposed local isolation
 
@@ -80,7 +80,7 @@ Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local name
 - Required secrets have no defaults. `.env.example` contains blank values; static validation uses discarded synthetic process values and never creates `.env`. Django also rejects empty or obvious `replace-` secret values.
 - Backend runs as an unprivileged image user, with a read-only root/source mount, temporary `/tmp`, dropped Linux capabilities, and no-new-privileges. The build context allows only the listed Python source and dependency input files.
 - Initial memory limits are 768 MiB backend and 512 MiB database, with one CPU and 128 processes each. These are starting limits, not benchmark results.
-- Both services use `pull_policy: never` and no restart policy. Explicit image pulls/builds still need approval; `pull_policy` does not prevent a build from accessing package/image registries.
+- Both services use `pull_policy: never` and no restart policy. Necessary isolated image pulls/builds follow the updated AGENTS workflow and required tool permissions; `pull_policy` does not prevent a build from accessing package/image registries.
 - No automatic migrations, seed users, external email delivery, or model calls. The later personal-account step added `accounts.User` before the first migrations and applied those migrations deliberately. No recruiter/company accounts are seeded.
 
 `GET /api/health/` is liveness, returning HTTP 200 and `{"status":"ok"}` without a database query. `GET /api/health/ready/` performs `SELECT 1`, returning HTTP 200 and `{"status":"ready"}` for the expected result; database errors or unexpected results return HTTP 503 and only `{"status":"unavailable"}`. These public operational routes are uncached and GET-only (other methods return 405), and disclose no private data or connection errors. They do not prove the application schema or business features are ready. Other future REST Framework APIs require authentication by default.
