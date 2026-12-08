@@ -49,7 +49,15 @@ docker compose --env-file .env.auth-integration -p open-career-auth-integration 
 docker compose -p open-career-frontend -f frontend/compose.yaml -f frontend/compose.integration.yaml up -d --wait --wait-timeout 60 frontend
 ```
 
-Check the first command succeeds before running the second. Open:
+Check the first command succeeds before running the second.
+
+The commands above select private local-file email. The owner approved real SMTP on 2026-12-08; to preserve that mode when restarting the configured laptop's backend, explicitly load both ignored files instead:
+
+```powershell
+docker compose --env-file .env.auth-integration --env-file .env.smtp -p open-career-auth-integration -f infra/compose.yaml -f infra/compose.auth-integration.yaml up -d --wait --wait-timeout 60 backend
+```
+
+That mode sends real mail when forms request codes. Use only a mailbox you control for testing; see [sender setup](email-setup.md). Then open:
 
 - [Open Career website](http://127.0.0.1:3100/): the actual registration/sign-in/account interface. Use `127.0.0.1`, not `localhost`, for this integration origin.
 - [Integration backend readiness](http://127.0.0.1:8100/api/health/ready/): JSON `{"status":"ready"}` with HTTP 200 when the backend can query its separate database.
@@ -65,7 +73,7 @@ The backend is an API, not a second website or an admin dashboard. Its root 404 
 4. In Your account, inspect login-code settings. Enabling/disabling requires your current password and a fresh email confirmation; canceling must leave the current preference unchanged.
 5. Refresh: the same signed-in account should return. Sign out and refresh again: private account details should be gone. Check zoom, a narrow/mobile layout, Tab navigation/focus, labels and errors; report confusing or clipped controls.
 
-Signup/login code entry, restoration, cancellation, logout, basic keyboard focus and a 390x844 code screen were smoke-tested on 2026-12-08. Separate real HTTP sessions through the frontend additionally verified expiry/replacement/cooldown, protected preference changes, account isolation, cookies, token rotation and security failures. Backend tests passed 60/60 and frontend tests 53/53. These checks use local email files; actual SMTP inbox delivery is NOT RUN pending sender setup. They do not establish load capacity, complete accessibility coverage or production readiness. Jobs, CVs, recruiter access, AI and password recovery remain future work.
+Signup/login code entry, restoration, cancellation, logout, basic keyboard focus and a 390x844 code screen were smoke-tested on 2026-12-08. Separate real HTTP sessions through the frontend additionally verified expiry/replacement/cooldown, protected preference changes, account isolation, cookies, token rotation and security failures. Backend tests passed 60/60 and frontend tests 53/53. These checks use local email files; Gmail accepted one owner-approved SMTP transport test, but actual inbox receipt is still unconfirmed. They do not establish load capacity, complete accessibility coverage or production readiness. Jobs, CVs, recruiter access, AI and password recovery remain future work.
 
 The preview is intentionally left running for the owner's test. When finished, stop only these named services (or ask the integration chat to stop the preview):
 
