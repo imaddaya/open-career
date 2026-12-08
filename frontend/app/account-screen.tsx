@@ -107,6 +107,10 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
     // Clear secrets immediately, including failed/limited/delivery-error requests.
     event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="password"], input[name="code"]').forEach(input => { input.value = ""; });
     if (state.kind === "credentials") {
+      if (state.mode === "register" && (Array.from(password).length < 15 || Array.from(password).length > 128)) {
+        setError(new AccountError("Please check the highlighted fields.", 400, { password: ["Use 15–128 characters for your signup password."] }));
+        return;
+      }
       const email = String(values.get("email") ?? "");
       void run(async () => {
         if (state.mode === "register") {
@@ -185,7 +189,7 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
           <form key={view.mode} onSubmit={submit}>
             {view.mode === "register" && <div className="name-fields"><Field name="first_name" label="First name" optional maxLength={150} autoComplete="given-name" errors={error?.fields.first_name} disabled={busy} /><Field name="last_name" label="Last name" optional maxLength={150} autoComplete="family-name" errors={error?.fields.last_name} disabled={busy} /></div>}
             <Field name="email" label="Email address" type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" errors={error?.fields.email} disabled={busy} />
-            <Field name="password" label="Password" type="password" maxLength={128} autoComplete={view.mode === "register" ? "new-password" : "current-password"} errors={error?.fields.password} disabled={busy} hint={view.mode === "register" ? "Use a strong, unique password. Avoid common words and personal details." : undefined} />
+            <Field name="password" label="Password" type="password" minLength={view.mode === "register" ? 15 : undefined} maxLength={128} autoComplete={view.mode === "register" ? "new-password" : "current-password"} errors={error?.fields.password} disabled={busy} hint={view.mode === "register" ? <><span>Signup password requirements:</span><ul className="password-rules"><li>Use 15–128 characters.</li><li>Spaces and passphrases are allowed. No required mix of uppercase letters, numbers, or symbols.</li><li>Must not be common, all numbers, or similar to your name or email. These checks run when you submit.</li></ul></> : undefined} />
             <button className="primary" type="submit" disabled={disabled}>{busy ? "Please wait…" : view.mode === "register" ? "Request signup code" : "Sign in"}<span aria-hidden="true">↗</span></button>
           </form>
           <p className="switch-mode">{view.mode === "login" ? "New to Open Career?" : "Already have an account?"} <button className="text-button" onClick={() => changeMode(view.mode === "login" ? "register" : "login")} disabled={busy}>{view.mode === "login" ? "Create an account" : "Sign in"}</button></p>
@@ -210,7 +214,7 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
 function seconds(until: number, now: number) { return Math.max(0, Math.ceil((until - now) / 1000)); }
 function formatTime(value: number) { return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`; }
 function asError(cause: unknown): AccountError { return cause instanceof AccountError ? cause : new AccountError("Something went wrong. Please try again."); }
-function Field({ name, label, optional, errors, hint, ...props }: { name: string; label: string; optional?: boolean; errors?: string[]; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function Field({ name, label, optional, errors, hint, ...props }: { name: string; label: string; optional?: boolean; errors?: string[]; hint?: React.ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   const descriptions = [hint ? `${name}-hint` : "", errors?.length ? `${name}-errors` : ""].filter(Boolean).join(" ") || undefined;
-  return <div className="field"><label htmlFor={name}>{label}{optional && <span className="optional"> (optional)</span>}</label><input id={name} name={name} required={!optional} aria-invalid={errors?.length ? true : undefined} aria-describedby={descriptions} {...props} />{hint && <p className="field-hint" id={`${name}-hint`}>{hint}</p>}{!!errors?.length && <p className="field-error" id={`${name}-errors`}>{errors.join(" ")}</p>}</div>;
+  return <div className="field"><label htmlFor={name}>{label}{optional && <span className="optional"> (optional)</span>}</label><input id={name} name={name} required={!optional} aria-invalid={errors?.length ? true : undefined} aria-describedby={descriptions} {...props} />{hint && <div className="field-hint" id={`${name}-hint`}>{hint}</div>}{!!errors?.length && <p className="field-error" id={`${name}-errors`}>{errors.join(" ")}</p>}</div>;
 }

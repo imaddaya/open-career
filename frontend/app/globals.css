@@ -44,6 +44,8 @@ h2:focus { outline: none; }
 .field input[aria-invalid=true] { border-color: #a43a2a; }
 .field-hint, .field-error { font-size: 11px; line-height: 1.6; margin: 7px 0 0; }
 .field-hint { color: var(--muted); }
+.password-rules { list-style: disc; padding-left: 18px; margin: 6px 0 0; }
+.password-rules li + li { margin-top: 4px; }
 .field-error { color: #943423; }
 .name-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .primary { display: flex; align-items: center; justify-content: space-between; width: 100%; background: var(--green); color: #fffefa; border: 1px solid var(--green); border-radius: 7px; min-height: 47px; padding: 10px 16px; font-size: 13px; font-weight: 600; margin-top: 8px; }
