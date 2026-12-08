@@ -81,3 +81,14 @@ class BooleanFlag(serializers.BooleanField):
 class LoginCodeSettingSerializer(StrictSerializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
     enabled = BooleanFlag()
+
+
+class ForgotPasswordSerializer(StrictSerializer):
+    email = serializers.EmailField(max_length=254)
+
+    def validate_email(self, value):
+        return User.objects.normalize_email(value)
+
+
+class ResetPasswordSerializer(VerificationSerializer):
+    password = serializers.CharField(write_only=True, trim_whitespace=False, min_length=15, max_length=128)

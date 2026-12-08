@@ -114,6 +114,8 @@ The initial account-screen assignment is complete. The owner next assigned email
 
 After the owner reported successful real signup, the next scoped continuation is visible signup password requirements. The same frontend chat may edit `frontend/**` and results in `docs/handoffs/frontend-passwords.md` under the updated account contract. Integration owns all backend/shared files, live preview lifecycle and publication; use the new handoff instead of editing earlier completed results. No additional chat or branch is assigned.
 
+The owner then selected forgot-password email reset. After the password-requirements checkpoint is complete and integrated, the same frontend chat may continue `frontend/**` and results in `docs/handoffs/frontend-password-recovery.md`, following `docs/api/password-recovery.md` and a committed combined baseline supplied by integration. Integration owns the reset backend/schema/shared contracts and tests. No extra chat/branch or automated owner password change is authorized.
+
 When the foundation and environment are ready:
 
 1. Establish a committed baseline and shared API contracts before splitting dependent work.

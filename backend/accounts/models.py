@@ -35,6 +35,7 @@ class EmailChallenge(models.Model):
     email = models.EmailField()
     purpose = models.CharField(max_length=20, choices=[
         ("signup", "Signup"), ("login", "Login"), ("login_setting", "Login setting"),
+        ("password_reset", "Password reset"),
     ])
     verification_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)

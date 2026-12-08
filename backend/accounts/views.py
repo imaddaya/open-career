@@ -1,6 +1,7 @@
 import json
 
 from django.contrib.auth import authenticate, login, logout
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
@@ -14,7 +15,7 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 
 from . import verification
 from .serializers import (
-    LoginCodeSettingSerializer, LoginSerializer, RegistrationSerializer,
+    ForgotPasswordSerializer, LoginCodeSettingSerializer, LoginSerializer, RegistrationSerializer, ResetPasswordSerializer,
     ResendSerializer, UserSerializer, VerificationSerializer,
 )
 
@@ -172,6 +173,45 @@ def login_email_code_setting(request):
     except verification.VerificationError as failure:
         return verification_error(failure)
     return JsonResponse({"verification": challenge}, status=202)
+
+
+@never_cache
+@csrf_protect
+@require_POST
+@sensitive_variables()
+def forgot_password(request):
+    payload, error = parse_body(request)
+    if error is not None:
+        return error
+    serializer = ForgotPasswordSerializer(data=payload)
+    if not serializer.is_valid():
+        return JsonResponse(serializer.errors, status=400)
+    try:
+        challenge = verification.issue_password_reset(request, serializer.validated_data["email"])
+    except verification.VerificationError as failure:
+        return verification_error(failure)
+    return JsonResponse({"verification": challenge}, status=202)
+
+
+@never_cache
+@csrf_protect
+@require_POST
+@sensitive_variables()
+def reset_password(request):
+    payload, error = parse_body(request)
+    if error is not None:
+        return error
+    serializer = ResetPasswordSerializer(data=payload)
+    if not serializer.is_valid():
+        return JsonResponse(serializer.errors, status=400)
+    try:
+        _, user = verification.verify(request, **serializer.validated_data)
+    except verification.VerificationError as failure:
+        return verification_error(failure)
+    except ValidationError as failure:
+        return JsonResponse({"password": failure.messages}, status=400)
+    logout(request)
+    return JsonResponse({"reset": True, "notification_sent": verification.notify_password_reset(user.email)})
 
 
 @never_cache

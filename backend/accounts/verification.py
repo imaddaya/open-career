@@ -8,6 +8,8 @@ from smtplib import SMTPException
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
@@ -80,7 +82,7 @@ def _check_session(challenge, request):
 
 
 @sensitive_variables()
-def _send_locked(challenge, request, fields=None):
+def _send_locked(challenge, request, fields=None, deliver=True):
     """Caller holds the row lock. A send failure preserves the previous code."""
     now = timezone.now()
     if challenge.sent_at and now < challenge.sent_at + COOLDOWN:
@@ -97,7 +99,8 @@ def _send_locked(challenge, request, fields=None):
     else:
         return False
     descriptions = {"signup": "verify your Open Career signup", "login": "sign in to Open Career",
-                    "login_setting": "confirm your Open Career login security setting"}
+                    "login_setting": "confirm your Open Career login security setting",
+                    "password_reset": "reset your Open Career password"}
     if challenge.purpose == "login_setting":
         enabled = (fields or {}).get("requested_enabled", challenge.requested_enabled)
         descriptions["login_setting"] = ("enable" if enabled else "disable") + " emailed sign-in codes for your Open Career account"
@@ -108,7 +111,7 @@ def _send_locked(challenge, request, fields=None):
             "This code expires in 30 minutes, works once, and replaces any earlier code for this request.\n"
             "Never share this code. If you did not request it, ignore this message.\n",
             settings.DEFAULT_FROM_EMAIL, [challenge.email], fail_silently=False,
-        )
+        ) if deliver else 1
     except (SMTPException, OSError, ValueError):
         return False
     if count != 1:
@@ -161,6 +164,21 @@ def issue_user_challenge(request, user, purpose="login", enabled=None):
 
 
 @sensitive_variables()
+def issue_password_reset(request, email):
+    network_budget(request, "reset-network", 20)
+    user = User.objects.filter(email__iexact=email, is_active=True).first()
+    with transaction.atomic():
+        challenge, _ = EmailChallenge.objects.select_for_update().get_or_create(email=email, purpose="password_reset")
+        sent = _send_locked(challenge, request, {
+            "user": user, "password_hash": user.password if user else "",
+            "requested_enabled": None, "session_digest": "",
+        }, deliver=user is not None)
+    if not sent:
+        raise _unavailable()
+    return representation(challenge)
+
+
+@sensitive_variables()
 def resend(request, verification_id):
     network_budget(request, "resend-network", 40)
     with transaction.atomic():
@@ -169,23 +187,26 @@ def resend(request, verification_id):
             raise VerificationError()
         if challenge.purpose == "login_setting":
             _check_session(challenge, request)
-        if challenge.purpose != "signup":
+        dummy_reset = challenge.purpose == "password_reset" and challenge.user_id is None
+        if challenge.purpose != "signup" and not dummy_reset:
             user = User.objects.filter(pk=challenge.user_id, is_active=True, email=challenge.email).first()
             if not user or not constant_time_compare(user.password, challenge.password_hash):
                 raise VerificationError()
-        sent = _send_locked(challenge, request)
+        sent = _send_locked(challenge, request, deliver=not dummy_reset)
     if not sent:
         raise _unavailable()
     return representation(challenge)
 
 
 @sensitive_variables()
-def verify(request, verification_id, code):
+def verify(request, verification_id, code, password=None):
     network_budget(request, "verify-network", 100)
     problem, result = None, None
     with transaction.atomic():
         challenge = EmailChallenge.objects.select_for_update().filter(verification_id=verification_id).first()
         if not challenge or challenge.consumed_at or not challenge.code_digest:
+            raise VerificationError()
+        if (challenge.purpose == "password_reset") != (password is not None):
             raise VerificationError()
         if challenge.purpose == "login_setting":
             _check_session(challenge, request)
@@ -212,9 +233,17 @@ def verify(request, verification_id, code):
                 if not user or not constant_time_compare(user.password, challenge.password_hash):
                     raise VerificationError()
                 user.email_verified = True
-                if challenge.purpose == "login_setting":
+                if challenge.purpose == "password_reset":
+                    validate_password(password, user)
+                    if user.check_password(password):
+                        raise ValidationError("Choose a password different from your current password.")
+                    user.set_password(password)
+                    user.save(update_fields=["password", "email_verified"])
+                elif challenge.purpose == "login_setting":
                     user.login_email_code_enabled = challenge.requested_enabled
-                user.save(update_fields=["email_verified", "login_email_code_enabled"])
+                    user.save(update_fields=["email_verified", "login_email_code_enabled"])
+                else:
+                    user.save(update_fields=["email_verified"])
             challenge.consumed_at = timezone.now()
             challenge.code_digest, challenge.password_hash, challenge.session_digest = "", "", ""
             challenge.first_name, challenge.last_name = "", ""
@@ -225,3 +254,17 @@ def verify(request, verification_id, code):
     if problem:
         raise problem
     return result
+
+
+def notify_password_reset(email):
+    try:
+        return send_mail(
+            "Your Open Career password was changed",
+            "Your Open Career password was changed after email-code confirmation.\n"
+            "Existing sessions have been invalidated. Sign in again using your new password.\n"
+            "If you did not make this change, use Forgot password to recover access.\n"
+            "Never share your password or verification codes.\n",
+            settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False,
+        ) == 1
+    except (SMTPException, OSError, ValueError):
+        return False
