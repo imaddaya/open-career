@@ -118,6 +118,8 @@ After the owner reported successful real signup, the next scoped continuation is
 
 The owner then selected forgot-password email reset. After the password-requirements checkpoint is complete and integrated, the same frontend chat may continue `frontend/**` and results in `docs/handoffs/frontend-password-recovery.md`, following `docs/api/password-recovery.md` and a committed combined baseline supplied by integration. Integration owns the reset backend/schema/shared contracts and tests. No extra chat/branch or automated owner password change is authorized.
 
+On 2026-12-08 the owner next chose private applicant profiles and requested coordinated parallel work. The same frontend chat may now edit `frontend/**` and results in `docs/handoffs/frontend-applicant-profile.md`, following `docs/api/applicant-profile.md` and integration's committed baseline. Integration owns the new backend `profiles` app/schema/owner permissions, shared files, live service lifecycle and publication. All fields are optional/private; no CV/upload/AI/public profile or additional chat/branch is assigned.
+
 When the foundation and environment are ready:
 
 1. Establish a committed baseline and shared API contracts before splitting dependent work.
