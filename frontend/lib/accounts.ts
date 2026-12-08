@@ -6,7 +6,7 @@ export type Account = {
   email_verified: boolean;
   login_email_code_enabled: boolean;
 };
-export type Purpose = "signup" | "login" | "login_setting";
+export type Purpose = "signup" | "login" | "login_setting" | "password_reset";
 export type Verification = {
   id: string; purpose: Purpose; email: string; expires_at: string; resend_after: string;
 };
@@ -133,6 +133,7 @@ export class AccountsClient {
     return { kind: "authenticated", user: this.authenticated(data) };
   }
   async verify(verification: Verification, code: string): Promise<VerifyResult> {
+    if (verification.purpose === "password_reset") unexpected();
     const { data, status } = await this.mutate("auth/verify-email", { verification_id: verification.id, code });
     if (status !== 200 || data.verified !== true || data.purpose !== verification.purpose) unexpected();
     if (verification.purpose === "signup") return { purpose: "signup" };
@@ -147,6 +148,19 @@ export class AccountsClient {
     const { data, status } = await this.mutate("accounts/login-email-code", { password, enabled });
     if (status !== 202) unexpected();
     return readVerification(data.verification, "login_setting");
+  }
+  async forgotPassword(email: string): Promise<Verification> {
+    const { data, status } = await this.mutate("auth/forgot-password", { email });
+    if (status !== 202) unexpected();
+    return readVerification(data.verification, "password_reset");
+  }
+  async resetPassword(verification: Verification, code: string, password: string): Promise<{ reset: true; notification_sent: boolean }> {
+    if (verification.purpose !== "password_reset") unexpected();
+    const { data, status } = await this.mutate("auth/reset-password", { verification_id: verification.id, code, password });
+    if (status !== 200 || data.reset !== true || typeof data.notification_sent !== "boolean") unexpected();
+    // Reset signs the browser out. Bootstrap again before an explicit new login.
+    this.csrfToken = null;
+    return { reset: true, notification_sent: data.notification_sent as boolean };
   }
   async logout(): Promise<void> {
     await this.mutate("auth/logout");

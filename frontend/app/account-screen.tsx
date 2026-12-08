@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AccountError, AccountsClient, type Account, type Verification } from "../lib/accounts";
 
 type Mode = "login" | "register";
-type View = { kind: "restoring" | "restore-error" | "logout" } |
+type View = { kind: "restoring" | "restore-error" | "logout" | "recovery-request" } |
   { kind: "credentials"; mode: Mode } | { kind: "account"; user: Account } |
   { kind: "setting"; enabled: boolean } |
   { kind: "challenge"; verification: Verification; enabled?: boolean; blocked?: boolean };
@@ -24,11 +24,12 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
   const [now, setNow] = useState(() => Date.now());
   const heading = useRef<HTMLHeadingElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
+  const challengeForm = useRef<HTMLFormElement>(null);
   const show = useCallback((next: View) => { currentView.current = next; setView(next); }, []);
 
   const restore = useCallback(async () => {
     // Never let focus/history events reveal another session during an unfinished code flow.
-    if (submitting.current || ["challenge", "setting", "logout"].includes(currentView.current.kind)) return;
+    if (submitting.current || ["challenge", "setting", "logout", "recovery-request"].includes(currentView.current.kind)) return;
     const request = ++generation.current;
     show({ kind: "restoring" });
     setError(null);
@@ -105,9 +106,9 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
     const password = String(values.get("password") ?? ""); // Never trim passwords.
     const code = String(values.get("code") ?? "");
     // Clear secrets immediately, including failed/limited/delivery-error requests.
-    event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="password"], input[name="code"]').forEach(input => { input.value = ""; });
+    clearSecrets(event.currentTarget);
     if (state.kind === "credentials") {
-      if (state.mode === "register" && (Array.from(password).length < 15 || Array.from(password).length > 128)) {
+      if (state.mode === "register" && !validNewPasswordLength(password)) {
         setError(new AccountError("Please check the highlighted fields.", 400, { password: ["Use 15–128 characters for your signup password."] }));
         return;
       }
@@ -121,6 +122,23 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
         return { next: result.kind === "authenticated" ? { kind: "account", user: result.user } : { kind: "challenge", verification: result.verification } };
       });
     } else if (state.kind === "challenge" && !state.blocked) {
+      if (state.verification.purpose === "password_reset") {
+        if (password !== String(values.get("password_confirmation") ?? "")) {
+          setError(new AccountError("Please check the highlighted fields.", 400, { password_confirmation: ["The new passwords must match exactly."] }));
+          return;
+        }
+        if (!validNewPasswordLength(password)) {
+          setError(new AccountError("Please check the highlighted fields.", 400, { password: ["Use 15–128 characters for your new password."] }));
+          return;
+        }
+        void run(async () => {
+          const result = await client.resetPassword(state.verification, code, password);
+          return { next: { kind: "credentials", mode: "login" }, notice: result.notification_sent ?
+            "Your password was reset. Sign in with your new password." :
+            "Your password was reset. The confirmation email could not be sent. Sign in with your new password." };
+        });
+        return;
+      }
       void run(async () => {
         const result = await client.verify(state.verification, code);
         return result.purpose === "signup" ? {
@@ -129,12 +147,15 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
       });
     } else if (state.kind === "setting") {
       void run(async () => ({ next: { kind: "challenge", verification: await client.changeLoginCode(password, state.enabled), enabled: state.enabled } }));
+    } else if (state.kind === "recovery-request") {
+      void run(async () => ({ next: { kind: "challenge", verification: await client.forgotPassword(String(values.get("email") ?? "")) } }));
     }
   }
 
   function resend() {
     const state = currentView.current;
-    if (state.kind !== "challenge" || Date.now() < Date.parse(state.verification.resend_after)) return;
+    if (submitting.current || Date.now() < retryUntil || state.kind !== "challenge" || Date.now() < Date.parse(state.verification.resend_after)) return;
+    clearSecrets(challengeForm.current);
     void run(async () => ({
       next: { ...state, verification: await client.resend(state.verification), blocked: false },
       notice: "A replacement code was requested. Use the newest email; the previous code no longer works.",
@@ -159,11 +180,17 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
     setError(null); setNotice("");
     show({ kind: "credentials", mode });
   }
+  function openRecovery() {
+    generation.current++;
+    setError(null); setNotice("");
+    show({ kind: "recovery-request" });
+  }
 
   const challenge = view.kind === "challenge" ? view.verification : null;
   const title = view.kind === "restoring" ? "Opening your account" : view.kind === "account" ? "Your account" :
     view.kind === "restore-error" ? "Let’s reconnect" : view.kind === "logout" ? "Confirm sign-out" :
-    view.kind === "setting" ? "Change login protection" : challenge ? challenge.purpose === "signup" ? "Confirm your email" :
+    view.kind === "recovery-request" ? "Forgot your password?" : view.kind === "setting" ? "Change login protection" : challenge ? challenge.purpose === "signup" ? "Confirm your email" :
+      challenge.purpose === "password_reset" ? "Reset your password" :
       challenge.purpose === "login" ? "Complete your sign-in" : "Confirm this change" :
     view.kind === "credentials" && view.mode === "register" ? "Create your account" : "Welcome back";
   const disabled = busy || retrySeconds > 0;
@@ -189,19 +216,24 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
           <form key={view.mode} onSubmit={submit}>
             {view.mode === "register" && <div className="name-fields"><Field name="first_name" label="First name" optional maxLength={150} autoComplete="given-name" errors={error?.fields.first_name} disabled={busy} /><Field name="last_name" label="Last name" optional maxLength={150} autoComplete="family-name" errors={error?.fields.last_name} disabled={busy} /></div>}
             <Field name="email" label="Email address" type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" errors={error?.fields.email} disabled={busy} />
-            <Field name="password" label="Password" type="password" minLength={view.mode === "register" ? 15 : undefined} maxLength={128} autoComplete={view.mode === "register" ? "new-password" : "current-password"} errors={error?.fields.password} disabled={busy} hint={view.mode === "register" ? <><span>Signup password requirements:</span><ul className="password-rules"><li>Use 15–128 characters.</li><li>Spaces and passphrases are allowed. No required mix of uppercase letters, numbers, or symbols.</li><li>Must not be common, all numbers, or similar to your name or email. These checks run when you submit.</li></ul></> : undefined} />
+            <Field name="password" label="Password" type="password" minLength={view.mode === "register" ? 15 : undefined} maxLength={128} autoComplete={view.mode === "register" ? "new-password" : "current-password"} errors={error?.fields.password} disabled={busy} hint={view.mode === "register" ? <PasswordRequirements /> : undefined} />
             <button className="primary" type="submit" disabled={disabled}>{busy ? "Please wait…" : view.mode === "register" ? "Request signup code" : "Sign in"}<span aria-hidden="true">↗</span></button>
           </form>
           <p className="switch-mode">{view.mode === "login" ? "New to Open Career?" : "Already have an account?"} <button className="text-button" onClick={() => changeMode(view.mode === "login" ? "register" : "login")} disabled={busy}>{view.mode === "login" ? "Create an account" : "Sign in"}</button></p>
+          {view.mode === "login" && <button className="text-button refresh" disabled={busy} onClick={openRecovery}>Forgot password?</button>}
           {view.mode === "register" && <p className="fine-print">Signup codes last 30 minutes. After confirmation, sign in separately. Login email codes are enabled by default.</p>}
         </> : view.kind === "challenge" ? <>
-          <p className="card-copy">{challenge?.purpose === "signup" ? "If this address can be registered, check your email. Already registered? Cancel and sign in." : "Check your email for the six-digit code."} <strong className="challenge-email">{view.verification.email}</strong></p>
+          <p className="card-copy">{challenge?.purpose === "signup" ? "If this address can be registered, check your email. Already registered? Cancel and sign in." : challenge?.purpose === "password_reset" ? "If an active account exists, check your email for a reset code." : "Check your email for the six-digit code."} <strong className="challenge-email">{view.verification.email}</strong></p>
           {view.verification.purpose === "login_setting" && <p className="card-copy">Confirm {view.enabled ? "enabling" : "disabling"} login email codes. Your preference stays unchanged until confirmation.</p>}
           <p className="code-clock" role="timer" aria-live="off">Time remaining (device estimate): {formatTime(seconds(Date.parse(view.verification.expires_at), now))}</p>
           <p className="fine-print">The server decides whether a code is valid. If it expires, request a replacement. Reloading loses this code screen; start again.</p>
-          <form key={view.verification.id} onSubmit={submit}><Field name="code" label="Email code" type="text" inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="one-time-code" errors={error?.fields.code} disabled={busy || view.blocked} hint="Enter all six digits, including any leading zero." /><button className="primary" type="submit" disabled={disabled || view.blocked}>{busy ? "Please wait…" : "Confirm code"}</button></form>
+          <form key={view.verification.id} ref={challengeForm} onSubmit={submit}><Field name="code" label="Email code" type="text" inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="one-time-code" errors={error?.fields.code} disabled={busy || view.blocked} hint="Enter all six digits, including any leading zero." />
+            {view.verification.purpose === "password_reset" && <><Field name="password" label="New password" type="password" minLength={15} maxLength={128} autoComplete="new-password" errors={error?.fields.password} disabled={busy || view.blocked} hint={<PasswordRequirements reset />} /><Field name="password_confirmation" label="Confirm new password" type="password" maxLength={128} autoComplete="new-password" errors={error?.fields.password_confirmation} disabled={busy || view.blocked} hint="Enter the same new password again, including any spaces." /></>}
+            <button className="primary" type="submit" disabled={disabled || view.blocked}>{busy ? "Please wait…" : view.verification.purpose === "password_reset" ? "Reset password" : "Confirm code"}</button></form>
           <button className="text-button refresh" onClick={resend} disabled={disabled || seconds(Date.parse(view.verification.resend_after), now) > 0}>{seconds(Math.max(Date.parse(view.verification.resend_after), retryUntil), now) > 0 ? `Resend available in ${seconds(Math.max(Date.parse(view.verification.resend_after), retryUntil), now)}s` : "Resend code"}</button>
           <button className="text-button refresh" disabled={busy} onClick={cancel}>{view.verification.purpose === "login_setting" ? "Cancel change" : "Cancel and return to sign in"}</button>
+        </> : view.kind === "recovery-request" ? <>
+          <p className="card-copy">If an active account exists, check your email for a reset code.</p><form onSubmit={submit}><Field name="email" label="Email address" type="email" maxLength={254} autoComplete="email" errors={error?.fields.email} disabled={busy} /><button className="primary" type="submit" disabled={disabled}>{busy ? "Please wait…" : "Request reset code"}</button></form><button className="text-button refresh" disabled={busy} onClick={cancel}>Cancel and return to sign in</button>
         </> : view.kind === "setting" ? <>
           <p className="card-copy">To {view.enabled ? "enable" : "disable"} login email codes, enter your current password. Then confirm the change with an emailed code.</p><form onSubmit={submit}><Field name="password" label="Current password" type="password" maxLength={128} autoComplete="current-password" errors={error?.fields.password} disabled={busy} /><button className="primary" type="submit" disabled={disabled}>{busy ? "Please wait…" : "Request confirmation code"}</button></form><button className="text-button refresh" disabled={busy} onClick={cancel}>Cancel change</button>
         </> : view.kind === "logout" ? <><p className="card-copy">Your account details are hidden. Retry if the service has not confirmed sign-out.</p><button className="primary" onClick={signOut} disabled={busy}>{busy ? "Signing out…" : "Retry sign-out"}</button></> : <><p className="card-copy">We couldn’t check whether you’re signed in. Reconnect before continuing.</p><button className="primary" onClick={() => void restore()}>Try again</button></>}
@@ -212,6 +244,13 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
 }
 
 function seconds(until: number, now: number) { return Math.max(0, Math.ceil((until - now) / 1000)); }
+function validNewPasswordLength(password: string) { const length = Array.from(password).length; return length >= 15 && length <= 128; }
+function clearSecrets(form: HTMLFormElement | null) {
+  form?.querySelectorAll<HTMLInputElement>('input[type="password"], input[name="code"]').forEach(input => { input.value = ""; });
+}
+function PasswordRequirements({ reset = false }: { reset?: boolean }) {
+  return <><span>{reset ? "New password requirements:" : "Signup password requirements:"}</span><ul className="password-rules"><li>Use 15–128 characters.</li><li>Spaces and passphrases are allowed. No required mix of uppercase letters, numbers, or symbols.</li><li>Must not be common, all numbers, or similar to your name or email. These checks run when you submit.</li>{reset && <li>Choose a password different from your current password.</li>}</ul></>;
+}
 function formatTime(value: number) { return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, "0")}`; }
 function asError(cause: unknown): AccountError { return cause instanceof AccountError ? cause : new AccountError("Something went wrong. Please try again."); }
 function Field({ name, label, optional, errors, hint, ...props }: { name: string; label: string; optional?: boolean; errors?: string[]; hint?: React.ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
