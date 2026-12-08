@@ -108,7 +108,7 @@ Use one repository:
 | `infra/` | Development and deployment configuration |
 | `.github/workflows/` | Approved automated checks |
 
-Keep shared coding-agent instructions in root `AGENTS.md`. Only `docs/` exists at this foundation stage; create implementation directories as needed in approved steps.
+Keep shared coding-agent instructions in root `AGENTS.md`. `frontend/`, `backend/`, `docs/`, and `infra/` now exist for the local account slice; create other implementation directories only as needed within assigned steps.
 
 ## Proposed technology direction
 

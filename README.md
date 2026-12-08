@@ -2,7 +2,7 @@
 
 Open Career is a planned worldwide platform for job discovery, truthful applicant profiles, private application tracking, and evidence-based career guidance, with participating employers providing application status and useful feedback.
 
-The project is intended for real users and public development. Local Git is initialized on `main`. The Django/PostgreSQL backend now includes basic personal account registration, email/password sign-in, sign-out, and current-account access. All 33 account/health tests and live account checks passed locally on 2026-12-06. Project services are stopped. Website screens, job discovery, CVs, and employer features remain unimplemented.
+The project is intended for real users and public development. The local account slice now includes a Next.js interface and Django/PostgreSQL registration, email/password sign-in, session restoration, sign-out, and own-account access. Independent checks passed (37 backend tests under both settings modes; 32 frontend tests, type/lint/build checks), followed by real browser/account-forwarding and two-account isolation smoke checks on 2026-12-08. This is local development, not a public deployment. Job discovery, CVs, AI, employer features and public-launch account protections remain unimplemented.
 
 ## Start here
 
@@ -11,7 +11,7 @@ The project is intended for real users and public development. Local Git is init
 - [Architecture](docs/architecture.md): provisional stack, local setup, and unresolved checks.
 - [Progress](docs/progress.md): completed work, evidence, and the next approval step.
 - [Account API contract](docs/api/accounts.md): routes, session/CSRF flow, privacy boundaries, and frontend integration requirements.
-- [View code and run locally](docs/local-preview.md): VS Code, backend start/stop commands, and current frontend status.
+- [View code and run locally](docs/local-preview.md): VS Code, the website preview, backend diagnostics, and project start/stop commands.
 
 ## Development approach
 
@@ -24,7 +24,7 @@ The project is intended for real users and public development. Local Git is init
 
 ## Planned repository layout
 
-`backend/`, `docs/`, and `infra/` now exist. Frontend, AI, and CI directories remain planned.
+`frontend/`, `backend/`, `docs/`, and `infra/` now exist. AI and CI directories remain planned.
 
 ```text
 frontend/              Website and frontend tests
@@ -39,6 +39,8 @@ The public source repository is [imaddaya/open-career](https://github.com/imadda
 
 ## Running the project
 
+For the tested account website on the configured laptop, use [the preview guide](docs/local-preview.md): browser address `http://127.0.0.1:3100/`, with a separate integration backend diagnostic endpoint at `http://127.0.0.1:8100/api/health/ready/`. The guide covers both Compose projects and private local setup requirements. GitHub publication does not start the website.
+
 The initial download/build/test step is complete. Follow the necessary-work and approval boundaries in `AGENTS.md` for future operations. Existing old-project Docker resources must remain untouched.
 
 The initial files are:
@@ -47,7 +49,7 @@ The initial files are:
 - [Backend Dockerfile](backend/Dockerfile), [direct dependency inputs](backend/requirements.txt), and [hashed runtime lock](backend/requirements.lock).
 - [Compose configuration](infra/compose.yaml) and [empty credential example](.env.example).
 
-Compose uses the explicit project name `open-career-dev`, a project-owned database volume/network, and no fixed container names or external volumes. PostgreSQL has no published host port. The backend's planned port is `127.0.0.1:8000`; only the host port can be changed with `BACKEND_PORT`. Automatic image pulls are disabled; an explicit build can still download its base image and packages and requires approval.
+The original backend-only Compose uses the explicit project name `open-career-dev`, a project-owned database volume/network, and no fixed container names or external volumes. PostgreSQL has no published host port. Its backend port is `127.0.0.1:8000`; only the host port can be changed with `BACKEND_PORT`. Automatic image pulls are disabled; explicit builds may contact package/image registries and follow the isolated-download/material-effect rules in `AGENTS.md`.
 
 The root `.env.example` deliberately has blank secrets. A private ignored root `.env` was generated locally during approved setup; its values are not committed or documented. On a fresh checkout, generate new private values only under the approved setup step. Never overwrite an existing `.env` without approval or use real CVs/production credentials. The Docker build context excludes local secrets and runtime data.
 
@@ -70,9 +72,9 @@ docker compose --env-file .env -p open-career-dev -f infra/compose.yaml run --rm
 docker compose --env-file .env -p open-career-dev -f infra/compose.yaml stop -t 10 backend db
 ```
 
-The eight health tests mock database calls; the 25 account/model tests use real PostgreSQL in the disposable test database. Separate live checks verified database failure/recovery and account sign-up/sign-in/out, CSRF protection, and isolation between users. Both project services were stopped afterward; project containers and persistent storage remain available locally.
+The 12 health/integration-boundary tests run without database queries; the 25 account/model tests use real PostgreSQL in a disposable test database. Separate live checks verified database failure/recovery, account flows, CSRF, and isolation. The original development services were stopped afterward. The separate website preview's lifecycle is recorded in the progress log and preview guide.
 
-After approval, start or stop only this project's services from the repository root:
+When the original backend-only environment is needed, start or stop only its services from the repository root:
 
 ```powershell
 docker compose --env-file .env -p open-career-dev -f infra/compose.yaml up -d --wait --wait-timeout 60 backend
@@ -85,7 +87,7 @@ Migrations are not run automatically on startup. The custom `accounts.User` mode
 docker compose --env-file .env -p open-career-dev -f infra/compose.yaml run --rm --no-deps backend python manage.py migrate --noinput
 ```
 
-The database must be running for migration commands. No personal/admin users are seeded. Health readiness checks connectivity, not schema readiness. See the account contract for cookie/CSRF request flow; there are no browser account screens yet.
+The database must be running for migration commands. No personal/admin users are seeded. Health readiness checks connectivity, not schema readiness. See the account contract for cookie/CSRF flow and the preview guide for the browser account screens.
 
 Initial public operational endpoints (available when the project services are started):
 
@@ -96,7 +98,7 @@ Initial public operational endpoints (available when the project services are st
 
 Health responses are not cached and expose no private data or database exception details. Unsupported HTTP methods return 405. Future REST Framework endpoints require authentication by default; operational health checks are intentionally public.
 
-This is local development using Django's development server. The six runtime distributions remain version/hash locked for CPython 3.13/Linux x86_64; Python/PostgreSQL images are digest-pinned. No packages were added for accounts. Email verification/recovery, authentication abuse controls, frontend, CV processing, jobs, AI, external email delivery, and background workers remain deferred; public account registration/production deployment is not ready.
+This is local development using Django's and Next.js's development servers. The six backend runtime distributions remain version/hash locked for CPython 3.13/Linux x86_64; Python/PostgreSQL images are digest-pinned. The frontend has its own exact package inputs, integrity lock and pinned Node image; see its [README](frontend/README.md). Email verification/recovery, authentication abuse controls, CV processing, jobs, AI, external email delivery, and background workers remain deferred; public account registration/production deployment is not ready.
 
 ## Contributing and licensing
 

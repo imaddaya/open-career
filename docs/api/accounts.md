@@ -1,6 +1,6 @@
 # Personal account API v1
 
-Status: implemented and checked locally on 2026-12-06. This is the API contract for a future frontend; no sign-up/sign-in screens exist yet.
+Status: implemented and checked locally on 2026-12-06; a frontend now consumes this v1 contract. Real local browser account flows and forwarded session/CSRF/two-account checks passed on 2026-12-08; see the [preview guide](../local-preview.md). No API field or endpoint change was required.
 
 ## Scope and ownership
 
@@ -67,7 +67,8 @@ All account/CSRF responses use `Cache-Control: no-store`. Local registration sen
 
 - Passed: 33 combined account/model/health tests, Django system checks, and migration drift check. PostgreSQL-backed tests exercised duplicate constraints, password validation, privilege injection rejection, CSRF, sign-in/out/session invalidation, deactivated users, and isolation between two accounts.
 - Passed: real HTTP sign-up/sign-in/out for two synthetic users, real default password hashing, invalid credentials, CSRF rejection, private account separation, and fixture cleanup. Initial migrations applied to the previously empty project schema; no reset/fake migration was used. Both services stopped after testing.
-- Not implemented: email verification/delivery, password recovery/change, durable authentication rate limiting/abuse controls, recruiter/company permissions, full applicant profiles/CVs, and frontend screens. Basic local login permits an unverified email and duplicate registration can reveal address availability; email ownership and abuse/enumeration controls must be addressed before exposing registration publicly.
+- Frontend integration passed on 2026-12-08: real browser registration followed by explicit login, invalid credentials, account display, refresh/restoration and logout; actual Next.js forwarding with two isolated HTTP cookie jars, CSRF rotation/rejection, multiple Set-Cookie headers, uncached responses and isolated logout. Desktop/mobile and keyboard smoke inspections also ran. Synthetic test accounts were cleaned; this is not a full accessibility or production-security audit.
+- Not implemented: email verification/delivery, password recovery/change, durable authentication rate limiting/abuse controls, recruiter/company permissions, and full applicant profiles/CVs. Basic local login permits an unverified email and duplicate registration can reveal address availability; email ownership and abuse/enumeration controls must be addressed before exposing registration publicly.
 - Passing this slice does not establish production readiness, full applicant-data isolation, or performance under load. Those features require their own implementations and tests.
 
 Technical basis: [Django custom users](https://docs.djangoproject.com/en/5.2/topics/auth/customizing/), [Django authentication](https://docs.djangoproject.com/en/5.2/topics/auth/default/), [CSRF guidance](https://docs.djangoproject.com/en/5.2/howto/csrf/), [REST Framework session authentication](https://www.django-rest-framework.org/api-guide/authentication/).

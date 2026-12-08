@@ -4,7 +4,7 @@
 
 Read this file, `docs/requirements.md`, `docs/architecture.md`, and `docs/progress.md` before proposing project work. Read applicable API contracts and task handoffs when they exist. Inspect actual files and Git state; do not assume a previous chat's state is current.
 
-This is a junior developer's learning project intended to grow into a public product for real users. Explain the purpose and main result in simple language. Use concise bullet points for all user-facing explanations and results; expand only when necessary to explain a decision, failure, or risk.
+This is a junior developer's learning project intended to grow into a public product for real users. Explain the purpose and main result in simple language. Use concise numbered bullets for user-facing explanations, results and ordered next steps, as requested by the owner on 2026-12-08; expand only when necessary to explain a decision, failure, or risk.
 
 ## Reporting check results
 
@@ -47,7 +47,7 @@ After each completed step:
 - GitHub is the intended public source host, not the development runtime. Its creation and use still require the relevant approval.
 - No additional paid API usage or paid service without explicit approval. ChatGPT subscription access is not approval for application API spending.
 - Start only services needed for the current step. Measure local model quality, speed, RAM, and VRAM before committing to a model.
-- The backend/PostgreSQL foundation and basic personal account API have been checked locally: Django system checks, all 33 account/model/health tests, migration drift, and live account checks passed on 2026-12-06. Initial custom-user/session migrations are applied locally. Services were stopped afterward. This does not validate deferred product features or public deployment.
+- The backend/PostgreSQL foundation and basic personal account API passed 33 tests/live checks on 2026-12-06. The 2026-12-08 integration setup passed 37 backend tests under both settings modes and 32 independent frontend tests plus type/lint/build checks. Real browser registration/login/restoration/logout, HTTP two-account isolation and forwarding/CSRF checks passed during integration; see docs/progress.md for evidence and limits. Initial migrations are applied locally. The three preview services are intentionally left running for the owner's manual test; stop only the named project services when that preview ends. This does not validate deferred features or public deployment.
 - Leave all pre-existing project images, containers, volumes, and data untouched. Do not reuse old project environments. Use the Open Career Compose project name and its own database volume; never run broad Docker cleanup/prune commands.
 
 ## Product and data rules

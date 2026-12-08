@@ -1,4 +1,4 @@
-# Inspecting code and running the local backend
+# Inspecting code and running the local website
 
 These instructions use the environment already configured on the owner's Windows laptop. A fresh checkout on another machine still needs private configuration and the reviewed container setup first.
 
@@ -17,11 +17,13 @@ code "C:\Users\HP\Desktop\projects\open-career"
 - `backend/health/`: service/database health checks and tests.
 - `infra/compose.yaml`: local backend/database container configuration.
 - `docs/`: requirements, architecture, API contracts, and progress.
-- `frontend/`: planned, not created yet. Website screens will appear here when that feature work starts.
+- `frontend/`: website screens, account API client, styles and frontend tests.
 
 Useful entry points:
 
 - [Project overview](../README.md)
+- [Account screen](../frontend/app/account-screen.tsx)
+- [Account API client](../frontend/lib/accounts.ts)
 - [Account endpoints](../backend/accounts/views.py)
 - [Account model](../backend/accounts/models.py)
 - [Account tests](../backend/accounts/tests.py)
@@ -37,7 +39,45 @@ git status
 git log --oneline -5
 ```
 
-## Start the existing backend
+## Start the account website on the configured laptop
+
+Open Docker Desktop and wait for its engine. Run from `C:\Users\HP\Desktop\projects\open-career`. These commands use already built images and the existing private integration configuration/database; they do not download/install Windows packages. A fresh checkout needs the separate setup described in [the integration guide](integration/accounts-local.md).
+
+```powershell
+docker compose --env-file .env.auth-integration -p open-career-auth-integration -f infra/compose.yaml -f infra/compose.auth-integration.yaml up -d --wait --wait-timeout 60 backend
+
+docker compose -p open-career-frontend -f frontend/compose.yaml -f frontend/compose.integration.yaml up -d --wait --wait-timeout 60 frontend
+```
+
+Check the first command succeeds before running the second. Open:
+
+- [Open Career website](http://127.0.0.1:3100/): the actual registration/sign-in/account interface. Use `127.0.0.1`, not `localhost`, for this integration origin.
+- [Integration backend readiness](http://127.0.0.1:8100/api/health/ready/): JSON `{"status":"ready"}` with HTTP 200 when the backend can query its separate database.
+- [Current account through the frontend](http://127.0.0.1:3100/api/v1/accounts/me/): own-account JSON after login; HTTP 403 while signed out is expected.
+
+The backend is an API, not a second website or an admin dashboard. Its root 404 and signed-out current-account 403 are expected. The original backend-only stack uses port 8000 and is not needed for this preview.
+
+## Try the website yourself
+
+1. Use a made-up email such as `my-preview@example.test` and a strong test-only password. No real email is sent or verified.
+2. Choose Create an account, fill the form, and submit. Success returns to sign-in; it does not sign you in automatically.
+3. Try an incorrect password and confirm the error is clear; then sign in correctly and check only your account details appear.
+4. Refresh the page: the same signed-in account should return. Sign out and refresh again: private account details should be gone.
+5. Check browser zoom, a narrow/mobile layout, Tab navigation/focus, form labels and error messages. Report confusing text, clipped controls or unexpected behavior to the integration chat.
+
+Registration, login, restoration, logout, basic keyboard focus and desktop/mobile rendering were smoke-tested on 2026-12-08. Two separate real HTTP sessions through the frontend additionally verified account isolation, cookies, token rotation and security failures. These do not establish load capacity, complete accessibility coverage or production readiness. Jobs, CVs, recruiter access, AI, password recovery and verification are not implemented yet.
+
+The preview is intentionally left running for the owner's test. When finished, stop only these named services (or ask the integration chat to stop the preview):
+
+```powershell
+docker compose -p open-career-frontend -f frontend/compose.yaml -f frontend/compose.integration.yaml stop -t 10 frontend
+
+docker compose --env-file .env.auth-integration -p open-career-auth-integration -f infra/compose.yaml -f infra/compose.auth-integration.yaml stop -t 10 backend db
+```
+
+This preserves database contents. Owner-created test accounts remain local; the automated checks remove only their own uniquely identified fixtures. Use the [frontend README](../frontend/README.md) for build/test commands and the [integration guide](integration/accounts-local.md) for network/cookie details. Rebuild the frontend image after source changes; these commands reuse the previously built image.
+
+## Optional original backend-only environment
 
 Open Docker Desktop and wait until its engine is running. Open PowerShell in the project folder, or select it with:
 
@@ -71,8 +111,8 @@ docker compose --env-file .env -p open-career-dev -f infra/compose.yaml stop -t 
 
 This stops the two project containers while preserving the local database for next time. It does not operate on old projects.
 
-## Frontend status
+## Local code versus GitHub
 
-The website/frontend has not been built. There is no frontend preview command, hosted website, or sign-in page yet. Publishing the source repository on GitHub does not run the application. When the frontend is implemented, update this guide with the verified start command and local preview address.
+The frontend was committed first on `codex/frontend-accounts` and reviewed/tested before local integration into `main`. A local commit is not automatically a push. GitHub remains at the last explicitly authorized push until the reviewed local commits are published. The local preview works independently of GitHub, and publishing source does not deploy the site.
 
 Private `.env`, database contents, uploads, and dependencies remain local and outside Git. Only source, reviewed configuration, synthetic tests, and documentation are published.

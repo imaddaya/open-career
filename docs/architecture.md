@@ -1,6 +1,6 @@
 # Provisional architecture
 
-Status: backend foundation plus basic personal accounts built and verified locally on 2026-12-06. Custom-user/session migrations have been applied to the project database. Both project services were stopped afterward. Future work follows the necessary-work/approval boundaries in AGENTS.
+Status: local account frontend/backend independently checked and jointly smoke-tested on 2026-12-08. Custom-user/session migrations are applied. The original backend stack is stopped; the separate account preview is intentionally running for the owner's manual test. See the preview guide/progress log for lifecycle and limits. Future work follows the necessary-work/approval boundaries in AGENTS.
 
 The owner wants development and application execution on the Windows laptop. Project dependencies must be isolated. Remote development/runtime services are a last resort, with purpose, necessity, free limits, and possible costs explained before approval.
 
@@ -21,6 +21,8 @@ The frontend calls the backend API. The backend owns authorization and private s
 Initially the AI package is not a second web service. API contracts, database schemas, permission rules, and task delivery semantics will be specified before their implementations.
 
 ## Candidate versions and compatibility
+
+The frontend is now implemented with its exact dependency lock and Node image pin; see [frontend setup and verification](../frontend/README.md). Earlier prerequisite/selection observations below are historical; they do not replace the frontend's current lock and checked build.
 
 Stack documentation was reviewed on 2026-12-04, with a version/image review on 2026-12-05 and exact wheel metadata review on 2026-12-06. The direct versions below are installed inside Open Career's backend image. The six-distribution runtime closure is pinned with wheel hashes in `backend/requirements.lock` for CPython 3.13/Linux x86_64 (Django, REST Framework, Psycopg, Psycopg Binary, asgiref 3.13.0, sqlparse 0.6.1). The Dockerfile enforces binary-only, hash-checked installation. Python/PostgreSQL platform manifest digests are pinned in Dockerfile/Compose; other architectures need reviewed inputs.
 
@@ -151,12 +153,12 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 
 ## Outstanding decisions and checks
 
-1. Basic personal-account implementation and checks are complete; review and commit the coherent change under the active routine-work authorization.
+1. Local personal-account UI/API integration smoke checks are complete; collect the owner's manual preview feedback and keep public-launch limitations explicit.
 2. Initial dependency/image downloads, storage allowance, and service lifecycle were approved. Reassess resources before introducing additional services or AI.
 3. Maintain the target-specific hash lock and image digest pins deliberately; verify changed builds and relevant tests under their approved scope.
 4. The loopback port, required configuration, runtime isolation, and database cluster persistence were checked. Container-to-Ollama networking remains deferred.
 5. Personal-account choice and its initial API contract are established. Decide the next product feature and its permissions before introducing more business models; company hiring access remains deferred.
-6. Establish a tested committed baseline and file ownership before parallel feature chats/worktrees.
+6. The first frontend chat has an isolated worktree and handoff. Define contracts/file ownership and a tested committed baseline before any further parallel feature assignments.
 7. Select a license, contribution policy, and real-user launch/privacy requirements before public collaboration or launch as applicable.
 
 Docker Desktop is installed and may remain running; Open Career backend/database services were built, exercised, and stopped. No local AI model has been downloaded or evaluated, and no product performance benchmark has run.

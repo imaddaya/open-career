@@ -1,0 +1,13 @@
+# Optional; integration owns the external API network and backend lifecycle.
+services:
+  frontend:
+    environment:
+      OPEN_CAREER_API_ORIGIN: http://backend:8000
+    networks:
+      - default
+      - frontend-api
+
+networks:
+  frontend-api:
+    external: true
+    name: open-career-auth-integration_frontend-api
