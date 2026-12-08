@@ -14,6 +14,7 @@ The project is intended for real users and public development. The local Next.js
 - [Email verification flow](docs/api/email-verification.md) and [sender setup](docs/email-setup.md): 30-minute signup codes, optional login codes, limits and private SMTP configuration.
 - [Password recovery](docs/api/password-recovery.md): forgot-password codes, new-password rules, session invalidation and reset notifications.
 - [View code and run locally](docs/local-preview.md): VS Code, the website preview, backend diagnostics, and project start/stop commands.
+- [Run all local checks](docs/local-checks.md): one PowerShell command for isolated tests/builds, image/source validation and live preview checks.
 
 ## Development approach
 
@@ -74,7 +75,7 @@ docker compose --env-file .env -p open-career-dev -f infra/compose.yaml run --rm
 docker compose --env-file .env -p open-career-dev -f infra/compose.yaml stop -t 10 backend db
 ```
 
-Health/integration-boundary and transport-configuration tests run without application database queries; account/model/verification/recovery tests use real PostgreSQL in a disposable test database. The final integration suite passed 77/77. Historical original-settings evidence is 59/59 from the earlier email-code milestone; it was not rerun for recovery. Separate live checks verified database failure/recovery, account flows, email-code expiry/replacement/settings, recovery/session invalidation, CSRF and isolation. The original development services remain stopped. The separate website preview's lifecycle is recorded in the progress log and preview guide.
+Health/integration-boundary and transport-configuration tests run without application database queries; account/model/verification/recovery tests use real PostgreSQL in a disposable test database. The current suite passed 77/77 under both integration and original settings. Separate live checks verified database failure/recovery, account flows, email-code expiry/replacement/settings, recovery/session invalidation, CSRF and isolation. The original development services remain stopped. The separate website preview's lifecycle is recorded in the progress log and preview guide.
 
 When the original backend-only environment is needed, start or stop only its services from the repository root:
 

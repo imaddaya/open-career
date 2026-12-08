@@ -123,6 +123,8 @@ This stops the two project containers while preserving the local database for ne
 
 ## Local code versus GitHub
 
+For repeatable verification on the configured laptop, run `.\scripts\verify-local.ps1` from the repository root. See [local checks](local-checks.md) for prerequisites, exact coverage, stale-image refusal and limits. It does not send real mail or change your password.
+
 The frontend was committed first on `codex/frontend-accounts` and reviewed/tested before local integration into `main`. A local commit is not automatically a push. GitHub remains at the last explicitly authorized push until the reviewed local commits are published. The local preview works independently of GitHub, and publishing source does not deploy the site.
 
 Private `.env`, database contents, uploads, and dependencies remain local and outside Git. Only source, reviewed configuration, synthetic tests, and documentation are published.
