@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "health",
     "accounts",
+    "profiles",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
