@@ -1,0 +1,22 @@
+# Use after compose.yaml, always with -p open-career-auth-integration.
+name: open-career-auth-integration
+
+services:
+  backend:
+    environment:
+      DJANGO_SETTINGS_MODULE: config.integration_settings
+      POSTGRES_DB: open_career_auth_integration
+    ports: !override
+      - "127.0.0.1:8100:8000"
+    networks:
+      - default
+      - frontend-api
+
+  db:
+    environment:
+      POSTGRES_DB: open_career_auth_integration
+
+networks:
+  default:
+    internal: true
+  frontend-api: {}

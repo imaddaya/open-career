@@ -111,6 +111,12 @@ Verification: all 33 tests passed (25 account/model plus 8 health), as did syste
 
 This slice is local-only: email verification, account recovery/change, durable rate limiting/abuse controls, and public deployment hardening are not implemented. `email_verified=false` is not proof of email ownership. Complete those capabilities and their tests before exposing registration externally.
 
+## Separate local account integration
+
+The frontend/backend connection is defined in [the integration guide](integration/accounts-local.md). The integration chat owns a separate `open-career-auth-integration` Compose project and database, using `compose.yaml` plus `compose.auth-integration.yaml`, fresh ignored credentials and loopback diagnostic port 8100. A project-owned API bridge connects the frontend and backend; PostgreSQL remains on a separate internal database network. Frontend joins the API network only in its optional integration mode.
+
+The browser uses `http://127.0.0.1:3100` and relative API paths forwarded by Next.js to `http://backend:8000`. A dedicated local settings module accepts only that frontend Origin for CSRF, still requires valid CSRF tokens, and uses distinct integration cookie names because cookies are not port-isolated. The original development settings/stack are unaffected. This is local integration infrastructure; browser forwarding and combined-account checks must pass separately before the frontend slice is complete. No public deployment or API schema change is included.
+
 ## Local AI
 
 Ollama supports native Windows and lists the RTX 3050 among supported NVIDIA GPUs. Windows build and NVIDIA driver were inspected as recorded above; Ollama installation, inference, and GPU use have not been tested. GPU support does not establish model suitability, speed, or usable context length. [Windows requirements](https://docs.ollama.com/windows), [GPU support](https://docs.ollama.com/gpu)
