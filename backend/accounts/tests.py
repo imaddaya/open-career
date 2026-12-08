@@ -1,6 +1,7 @@
 import json
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
@@ -155,7 +156,7 @@ class AccountApiTests(TestCase):
         response = self.post("login", {"email": "PERSON@EXAMPLE.COM", "password": PASSWORD})
         self.assertEqual(response.status_code, 200)
         self.assertIn("csrfToken", response.json())
-        self.assertTrue(self.client.cookies["sessionid"]["httponly"])
+        self.assertTrue(self.client.cookies[settings.SESSION_COOKIE_NAME]["httponly"])
         me = self.client.get(reverse("accounts:me"))
         self.assertEqual(me.status_code, 200)
         self.assertEqual(me.json()["user"]["id"], user.pk)
@@ -201,10 +202,10 @@ class AccountApiTests(TestCase):
     def test_logout_invalidates_saved_session_cookie(self):
         User.objects.create_user("person@example.com", PASSWORD)
         self.post("login", {"email": "person@example.com", "password": PASSWORD})
-        saved_session = self.client.cookies["sessionid"].value
+        saved_session = self.client.cookies[settings.SESSION_COOKIE_NAME].value
         self.assertEqual(self.post("logout", {}).status_code, 204)
         other = Client()
-        other.cookies["sessionid"] = saved_session
+        other.cookies[settings.SESSION_COOKIE_NAME] = saved_session
         self.assertEqual(other.get(reverse("accounts:me")).status_code, 403)
 
     def test_logout_is_idempotent_with_valid_csrf(self):
