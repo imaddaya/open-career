@@ -1,6 +1,6 @@
 # Email verification and optional login codes: flow v2
 
-Status: implemented and locally checked, 2026-12-08; see [progress](../progress.md). This supersedes the original registration/login transitions in account API v1; existing session/CSRF, strict input and own-account rules still apply. Private sender authentication passed; owner-approved SMTP is active in the integration backend and Gmail accepted one test message. The owner confirmed receipt of that transport test; real signup/login code entry from a mailbox remains a separate acceptance step. No public launch is included.
+Status: implemented and locally checked, 2026-12-08; see [progress](../progress.md). This supersedes the original registration/login transitions in account API v1; existing session/CSRF, strict input and own-account rules still apply. Owner-approved SMTP is active; the owner confirmed transport receipt and reported successful real signup/code entry. [Password recovery](password-recovery.md) adds purpose password_reset and its own completion endpoint; ordinary verify-email cannot redeem reset codes. Real mailbox password-reset submission remains owner-manual acceptance. No public launch is included.
 
 ## Product behavior
 

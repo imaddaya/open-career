@@ -1,6 +1,6 @@
 # Forgot-password email reset
 
-Status: owner selected implementation on 2026-12-08. Builds on [email flow v2](email-verification.md) and the [account/password policy](accounts.md). No public deployment or additional provider is included.
+Status: implemented and locally checked on 2026-12-08. Backend 77/77 and frontend 97/97 tests, type/lint/build, live forwarded recovery API checks and browser request/form/cancel inspections passed; see [progress](../progress.md). Real mailbox reset submission remains owner-manual acceptance. Builds on [email flow v2](email-verification.md) and the [account/password policy](accounts.md). No public deployment or additional provider is included.
 
 - POST `/api/v1/auth/forgot-password/` with JSON `{ "email": "person@example.test" }` returns 202 and the usual verification representation, purpose `password_reset`. Use generic text: "If an active account exists, check your email for a reset code." Unknown/inactive addresses receive a dummy challenge with matching response/rate behavior and no mail. Requests never change a password, session or account status.
 - POST `/api/v1/auth/reset-password/` with `{ "verification_id": "UUID", "code": "six ASCII digits", "password": "new password" }` returns 200 `{ "reset": true, "notification_sent": true }` on success. The boolean reports provider acceptance of the separate password-changed notice, not inbox receipt. A notice failure returns successful reset with `notification_sent: false`; do not retry the mutation automatically.

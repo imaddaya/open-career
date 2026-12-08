@@ -1,6 +1,6 @@
 # Local verification email setup
 
-Current laptop status (2026-12-08): private sender configuration and encrypted Gmail authentication checked successfully. Owner explicitly approved SMTP activation and one test to the configured sender mailbox, then confirmed receipt of that message. Real signup/login code entry from a mailbox remains the next acceptance step. Sender values belong only in ignored `.env.smtp`; the tracked `.env.smtp.example` must stay blank. Default commands without the SMTP file still select local-file delivery.
+Current laptop status (2026-12-08): private sender configuration and encrypted Gmail authentication checked successfully. Owner explicitly approved SMTP activation and confirmed receipt of the transport test, then reported successful real signup/code entry. Password recovery is implemented and checked with synthetic accounts/local mail; real reset-code entry and a new password remain owner-manual acceptance. Sender values belong only in ignored `.env.smtp`; the tracked `.env.smtp.example` must stay blank. Default commands without the SMTP file still select local-file delivery.
 
 Open Career stays on the laptop. To reach a real mailbox, a mail provider must transport the message over the network; this is email delivery, not a hosted application/runtime. SMTP is the standard connection method. An HTTP email API is another option, but is not needed here and no new API/library/cost is introduced.
 
