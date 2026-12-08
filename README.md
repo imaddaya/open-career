@@ -2,7 +2,7 @@
 
 Open Career is a planned worldwide platform for job discovery, truthful applicant profiles, private application tracking, and evidence-based career guidance, with participating employers providing application status and useful feedback.
 
-The project is intended for real users and public development. The local Next.js and Django/PostgreSQL account flow includes mandatory signup email codes, optional login codes, protected security settings, session restoration, sign-out and own-account access. Checks passed on 2026-12-08: 60 backend tests under integration settings, 53 frontend tests, type/lint/build checks and real browser/forwarded API smoke checks. Email uses a private local outbox by default; real SMTP inbox delivery awaits sender setup. This is local development, not a public deployment. Job discovery, CVs, AI, employer features and public-launch hardening remain future work.
+The project is intended for real users and public development. The local Next.js and Django/PostgreSQL account flow includes mandatory signup email codes, optional login codes, protected security settings, session restoration, sign-out and own-account access. Checks passed on 2026-12-08: 60 backend tests under integration settings, 53 frontend tests, type/lint/build checks and real browser/forwarded API smoke checks. Email uses a private local outbox by default; sender authentication is checked, but real SMTP inbox delivery still needs activation/testing. This is local development, not a public deployment. Job discovery, CVs, AI, employer features and public-launch hardening remain future work.
 
 ## Start here
 

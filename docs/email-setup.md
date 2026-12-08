@@ -1,5 +1,7 @@
 # Local verification email setup
 
+Current laptop status (2026-12-08): private sender configuration and encrypted Gmail authentication checked successfully. No real message has been sent; running services still use local-file delivery. Sender values belong only in ignored `.env.smtp`; the tracked `.env.smtp.example` must stay blank.
+
 Open Career stays on the laptop. To reach a real mailbox, a mail provider must transport the message over the network; this is email delivery, not a hosted application/runtime. SMTP is the standard connection method. An HTTP email API is another option, but is not needed here and no new API/library/cost is introduced.
 
 ## Private local development mode
