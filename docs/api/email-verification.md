@@ -1,6 +1,6 @@
 # Email verification and optional login codes: flow v2
 
-Status: approved implementation contract, 2026-12-08. This supersedes the original registration/login transitions in account API v1; existing session/CSRF, strict input and own-account rules still apply. Implementation/tests are pending until recorded in progress. No public launch is included.
+Status: implemented and locally checked, 2026-12-08; see [progress](../progress.md). This supersedes the original registration/login transitions in account API v1; existing session/CSRF, strict input and own-account rules still apply. Real SMTP inbox delivery awaits private sender setup and a deliberate delivery test. No public launch is included.
 
 ## Product behavior
 

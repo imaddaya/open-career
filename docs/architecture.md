@@ -101,7 +101,7 @@ Sandbox restrictions initially blocked CIM/WSL inventory and Docker's local name
 
 ## Personal account foundation
 
-The owner chose to start with the basic applicant account; hiring access remains future work. `accounts.User` extends AbstractUser with email login and no username. Addresses are trimmed/lowercased and protected by a database lower-email unique constraint. Passwords use Django's configured hashing/validators. Newly registered users have no staff/superuser privileges and truthfully unverified email; API inputs cannot grant these flags.
+The owner chose to start with the basic applicant account; hiring access remains future work. `accounts.User` extends AbstractUser with email login and no username. Addresses are trimmed/lowercased and protected by a database lower-email unique constraint. Passwords use Django's configured hashing/validators. Signup now holds a temporary pending registration and creates a verified user only after email-code proof. Public inputs cannot grant verification/staff/superuser privileges.
 
 The [account API contract](api/accounts.md) is the shared frontend boundary: CSRF bootstrap, registration, session sign-in/out, and authenticated current-account access under `/api/v1/`. The API uses the existing cookie/session scheme. Plain Django mutation views enforce CSRF before authentication as well; the private `/me/` view uses the authenticated request identity only. Cookies have SameSite=Lax, session cookies are HttpOnly, and responses are uncached. Unknown input fields are rejected.
 
@@ -111,7 +111,7 @@ The project public schema was inspected and empty before migration creation. Dja
 
 Verification: all 33 tests passed (25 account/model plus 8 health), as did system checks, migration drift, image rebuild, actual migration application, and real HTTP account flows. The live test checked secure hashing, invalid/valid login, CSRF rejection, separate user identities, and session sign-out for two synthetic users, then removed only those fixture users. Services stopped afterward. No new dependency, real email, old-project change, or paid service was needed.
 
-This slice is local-only: email verification, account recovery/change, durable rate limiting/abuse controls, and public deployment hardening are not implemented. `email_verified=false` is not proof of email ownership. Complete those capabilities and their tests before exposing registration externally.
+The later [email-code flow](api/email-verification.md) implements mandatory 30-minute signup proof, optional login codes (enabled by default), password-plus-email/session-bound preference changes, keyed code storage and durable send/guess limits. The additive migration preserves existing users; unverified legacy accounts must prove ownership at login. The final integration backend suite passed 60/60 and frontend 53/53, with real local browser/forwarded API checks. Private file delivery is the default; encrypted SMTP configuration is implemented, but actual provider/inbox testing awaits sender setup. Recovery/change, broader public abuse/enumeration review and deployment hardening remain required before public registration.
 
 ## Separate local account integration
 
@@ -140,7 +140,7 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 
 - Celery and RabbitMQ: add when background processing is required. Celery does not officially support native Windows; run its worker in a Linux container under the proposed setup. Design retries, idempotency, status recording, and notifications before use. [Celery Windows support](https://docs.celeryq.dev/en/stable/faq.html#does-celery-support-windows)
 - S3-compatible storage: retain an adapter boundary but start with private local storage. No cloud bucket is needed now.
-- Real external email: disabled during development. Use Django's console backend or an approved local inbox. Notifications must derive from recorded status changes.
+- Real external email: disabled until explicit private sender setup/activation. The verification implementation uses a Compose-owned private file outbox for development and in-memory mail for tests, with encrypted SMTP available for deliberate owner-mailbox testing; see [email setup](email-setup.md). Notifications must derive from recorded status changes.
 - CI, external integrations, hosting, and deployment: design and enable in later approved steps. A GitHub workflow can run remotely and must not be enabled implicitly.
 
 ## Data and trust boundaries

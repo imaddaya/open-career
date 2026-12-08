@@ -59,13 +59,13 @@ The backend is an API, not a second website or an admin dashboard. Its root 404 
 
 ## Try the website yourself
 
-1. Use a made-up email such as `my-preview@example.test` and a strong test-only password. No real email is sent or verified.
-2. Choose Create an account, fill the form, and submit. Success returns to sign-in; it does not sign you in automatically.
-3. Try an incorrect password and confirm the error is clear; then sign in correctly and check only your account details appear.
-4. Refresh the page: the same signed-in account should return. Sign out and refresh again: private account details should be gone.
-5. Check browser zoom, a narrow/mobile layout, Tab navigation/focus, form labels and error messages. Report confusing text, clipped controls or unexpected behavior to the integration chat.
+1. Default local-file mode sends no real mail: use a synthetic email and ask the integration chat to retrieve only that test recipient's private local message. There is no public inbox/debug-code route. For a real mailbox, complete [sender setup](email-setup.md) and coordinate SMTP activation first; a real address alone does not enable delivery.
+2. Choose Create an account, fill the form and request the signup code. Enter its six digits within 30 minutes. Successful confirmation creates the verified account and returns to sign-in; it does not sign you in automatically.
+3. Sign in with the password, then the new login code. New accounts have login codes enabled by default. A code request alone must not show private account details. Resend replaces the previous code/ID and is subject to cooldown and send limits.
+4. In Your account, inspect login-code settings. Enabling/disabling requires your current password and a fresh email confirmation; canceling must leave the current preference unchanged.
+5. Refresh: the same signed-in account should return. Sign out and refresh again: private account details should be gone. Check zoom, a narrow/mobile layout, Tab navigation/focus, labels and errors; report confusing or clipped controls.
 
-Registration, login, restoration, logout, basic keyboard focus and desktop/mobile rendering were smoke-tested on 2026-12-08. Two separate real HTTP sessions through the frontend additionally verified account isolation, cookies, token rotation and security failures. These do not establish load capacity, complete accessibility coverage or production readiness. Jobs, CVs, recruiter access, AI, password recovery and verification are not implemented yet.
+Signup/login code entry, restoration, cancellation, logout, basic keyboard focus and a 390x844 code screen were smoke-tested on 2026-12-08. Separate real HTTP sessions through the frontend additionally verified expiry/replacement/cooldown, protected preference changes, account isolation, cookies, token rotation and security failures. Backend tests passed 60/60 and frontend tests 53/53. These checks use local email files; actual SMTP inbox delivery is NOT RUN pending sender setup. They do not establish load capacity, complete accessibility coverage or production readiness. Jobs, CVs, recruiter access, AI and password recovery remain future work.
 
 The preview is intentionally left running for the owner's test. When finished, stop only these named services (or ask the integration chat to stop the preview):
 
