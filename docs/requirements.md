@@ -43,6 +43,7 @@ A worldwide platform combining:
 - Let applicants review and correct information extracted from their CV.
 - Owner selected the first private applicant-profile slice on 2026-12-08: optional headline/location/about and portfolio/GitHub links, visible/editable only by the verified current owner. Follow `docs/api/applicant-profile.md`. Store supplied values truthfully, with no inferred/sample content, automatic link fetching, public profile or CV upload in this slice.
 - Maintain one truthful master profile and role-focused CV versions.
+- Owner authorized the first private CV file slice on 2026-12-09: one current PDF up to 5 MiB, owner-only upload/download/replace/delete, isolated private local storage, version/session preconditions and queued cleanup. Follow `docs/api/private-cv.md`. Extraction, historical CV versions, malware scanning and AI are not implemented by this slice; use synthetic files until the affected real-user launch rules are reviewed.
 - Record the exact CV version submitted for each application.
 - Track applications, interviews, feedback, and next actions privately.
 - Explain recommendations with supporting evidence.

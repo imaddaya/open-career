@@ -124,6 +124,8 @@ On 2026-12-08 the owner next chose private applicant profiles and requested coor
 
 When the foundation and environment are ready:
 
+The owner authorized private PDF CV upload/download/replace/delete with parallel work on 2026-12-09. The same frontend chat may edit `frontend/**` and results in `docs/handoffs/frontend-private-cv.md` following `docs/api/private-cv.md` and integration's committed baseline. Integration owns CV backend/schema/storage/cleanup/API/shared docs/lifecycle/publication. Use synthetic PDFs; no extraction/AI/public URLs/new chat/branch is assigned. The earlier profile-only exclusion of uploads does not apply to this newly assigned slice.
+
 1. Establish a committed baseline and shared API contracts before splitting dependent work.
 2. Give each feature chat a separate local Git worktree and feature branch from an agreed baseline. Do not run concurrent editing chats in the same checkout.
 3. Record the task's goal, allowed files, excluded/shared files, contract version, branch, baseline commit, checks, and acceptance criteria in a task handoff under `docs/`.
