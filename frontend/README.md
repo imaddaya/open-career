@@ -1,6 +1,6 @@
 # Open Career frontend
 
-Local personal-account interface: signup email verification, explicit sign-in with optional email codes, session restoration, current-account/security settings, sign-out, [forgot-password email reset](../docs/api/password-recovery.md), and a [private applicant profile](../docs/api/applicant-profile.md). Email-code behavior follows [flow v2](../docs/api/email-verification.md). Recruiter access, CVs and jobs are not implemented. Profile screens await combined browser/API acceptance; mock test success does not prove backend permissions or production readiness.
+Local personal-account interface: signup email verification, explicit sign-in with optional email codes, session restoration, current-account/security settings, sign-out, [forgot-password email reset](../docs/api/password-recovery.md), a [private applicant profile](../docs/api/applicant-profile.md), and [private PDF CV controls](../docs/api/private-cv.md). Email-code behavior follows [flow v2](../docs/api/email-verification.md). CVs support one current file up to 5 MiB, explicit replacement/deletion confirmation, and authenticated attachment download. Selected files stay in memory; uncertain writes require metadata refresh before another explicit action. No PDF preview, extraction or AI analysis is implemented. CV screens await combined browser/API acceptance; mock tests do not establish backend storage isolation or production readiness. Recruiter access and jobs remain deferred.
 
 ## Isolated commands
 

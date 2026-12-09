@@ -1,4 +1,5 @@
 import { PROFILE_FIELDS, profileValidation, type ApplicantProfile, type ProfilePatch } from "./profile";
+import { CV_MAX_BYTES, cvFileErrors, validCvMetadata, validCvVersion, type CvFile, type PrivateCv } from "./cv";
 
 export type Account = {
   id: number;
@@ -64,19 +65,32 @@ function readProfile(value: unknown, ownerId: number): ApplicantProfile {
     !(profile.updated_at === null || (typeof profile.updated_at === "string" && /^\d{4}-\d\d-\d\dT/.test(profile.updated_at) && Number.isFinite(Date.parse(profile.updated_at))))) unexpected();
   return { ...fields, user_id: ownerId, updated_at: profile.updated_at } as ApplicantProfile;
 }
+function readCv(value: unknown, ownerId: number): PrivateCv {
+  const data = object(value);
+  if (!Number.isSafeInteger(ownerId) || ownerId <= 0 || data.user_id !== ownerId) {
+    throw new AccountError("The CV owner does not match your account. Please sign in again.", 0, {}, "owner_mismatch");
+  }
+  if (data.cv === null) return { user_id: ownerId, cv: null };
+  if (!validCvMetadata(data.cv)) unexpected();
+  const cv = data.cv as CvFile;
+  return { user_id: ownerId, cv: { id: cv.id, filename: cv.filename, size: cv.size, uploaded_at: cv.uploaded_at } };
+}
 
 // One client per screen. Passwords/codes are request arguments, tokens stay in memory.
 export class AccountsClient {
   private csrfToken: string | null = null;
   constructor(private readonly fetcher: typeof fetch = (...args) => fetch(...args)) {}
 
-  private async request(path: string, init: RequestInit = {}) {
+  private async fetchResponse(path: string, init: RequestInit = {}) {
     let response: Response;
     try {
       response = await this.fetcher(`/api/v1/${path}/`, { ...init, credentials: "same-origin", cache: "no-store" });
     } catch {
       throw new AccountError("Cannot connect to the account service. Check your connection and try again.");
     }
+    return response;
+  }
+  private async readResponse(response: Response, init: RequestInit = {}) {
     let data: Record<string, unknown> = {};
     if (response.status !== 204) {
       try { data = object(await response.json()); } catch {
@@ -85,27 +99,30 @@ export class AccountsClient {
     }
     if (!response.ok) {
       const fields: Record<string, string[]> = {};
-      for (const name of ["email", "password", "first_name", "last_name", "code", ...PROFILE_FIELDS]) {
+      for (const name of ["email", "password", "first_name", "last_name", "code", "file", ...PROFILE_FIELDS]) {
         const messages = data[name];
         if (Array.isArray(messages) && messages.every(item => typeof item === "string")) fields[name] = messages;
       }
       const code = typeof data.code === "string" ? data.code : undefined;
       const retry = Number(data.retry_after ?? response.headers.get("Retry-After") ?? 0);
       const retryAfter = Number.isInteger(retry) && retry > 0 ? retry : 0;
-      if (response.status === 403 && (init.method === "POST" || init.method === "PATCH")) {
+      if (response.status === 403 && ["POST", "PATCH", "PUT", "DELETE"].includes(init.method ?? "")) {
         this.csrfToken = null;
         if (typeof data.detail === "string" && /csrf/i.test(data.detail)) {
           throw new AccountError("Security check failed. Please submit again to refresh your security token. If it continues, reload this page.", 403, fields, "csrf_failed");
         }
         throw new AccountError("Your session could not authorize this request. Cancel and sign in again if needed.", 403, fields, "session_required");
       }
-      const general = code === "email_unavailable" ? "Email delivery was not confirmed. Please try again." :
+      const general = code === "cv_unavailable" ? "CV storage is unavailable. Refresh CV status and try again." : code === "email_unavailable" ? "Email delivery was not confirmed. Please try again." :
         response.status >= 500 ? "The account service is unavailable. Please try again." :
         typeof data.detail === "string" ? data.detail : Array.isArray(data.non_field_errors) ?
           data.non_field_errors.filter(item => typeof item === "string").join(" ") : "";
       throw new AccountError(general || (Object.keys(fields).length ? "Please check the highlighted fields." : "The request could not be completed. Please try again."), response.status, fields, code, retryAfter);
     }
     return { data, status: response.status };
+  }
+  private async request(path: string, init: RequestInit = {}) {
+    return this.readResponse(await this.fetchResponse(path, init), init);
   }
   private async token(): Promise<string> {
     if (!this.csrfToken) {
@@ -202,6 +219,49 @@ export class AccountsClient {
     const { data, status } = await this.mutate("applicants/me", patch, "PATCH", ownerId);
     if (status !== 200) unexpected();
     return readProfile(data.profile, ownerId);
+  }
+  async getCv(ownerId: number): Promise<PrivateCv> {
+    await this.requireProfileOwner(ownerId);
+    const { data, status } = await this.request("applicants/me/cv");
+    if (status !== 200) unexpected();
+    return readCv(data, ownerId);
+  }
+  async uploadCv(ownerId: number, version: string | null, file: File): Promise<PrivateCv> {
+    const errors = cvFileErrors(file);
+    if (errors.length) throw new AccountError("Please check the selected file.", 400, { file: errors });
+    if (version !== null && !validCvVersion(version)) unexpected();
+    await this.requireProfileOwner(ownerId);
+    const token = await this.token();
+    const form = new FormData(); form.append("file", file);
+    const { data, status } = await this.request("applicants/me/cv", { method: "PUT", body: form,
+      headers: { "X-CSRFToken": token, "X-Open-Career-User": String(ownerId), "X-Open-Career-CV": version ?? "none" } });
+    if (status !== (version === null ? 201 : 200)) unexpected();
+    const result = readCv(data, ownerId);
+    if (!result.cv || result.cv.id === version) unexpected();
+    return result;
+  }
+  async deleteCv(ownerId: number, version: string): Promise<PrivateCv> {
+    if (!validCvVersion(version)) unexpected();
+    await this.requireProfileOwner(ownerId);
+    const token = await this.token();
+    const { data, status } = await this.request("applicants/me/cv", { method: "DELETE",
+      headers: { "X-CSRFToken": token, "X-Open-Career-User": String(ownerId), "X-Open-Career-CV": version } });
+    if (status !== 200) unexpected();
+    const result = readCv(data, ownerId);
+    if (result.cv !== null) unexpected();
+    return result;
+  }
+  async downloadCv(ownerId: number, cv: CvFile): Promise<Blob> {
+    if (!validCvMetadata(cv)) unexpected();
+    await this.requireProfileOwner(ownerId);
+    const response = await this.fetchResponse("applicants/me/cv/download", { headers: { "X-Open-Career-User": String(ownerId), "X-Open-Career-CV": cv.id } });
+    if (!response.ok) await this.readResponse(response);
+    if (response.status !== 200 || response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/octet-stream" ||
+      !/^attachment(?:;|$)/i.test(response.headers.get("Content-Disposition") ?? "") || response.headers.get("X-Content-Type-Options")?.toLowerCase() !== "nosniff") unexpected();
+    let blob: Blob;
+    try { blob = await response.blob(); } catch { throw new AccountError("The CV download could not be completed. Please try again."); }
+    if (blob.size !== cv.size || blob.size < 1 || blob.size > CV_MAX_BYTES) throw new AccountError("The CV download was incomplete. Refresh CV status and try again.");
+    return blob;
   }
   async logout(): Promise<void> {
     await this.mutate("auth/logout");

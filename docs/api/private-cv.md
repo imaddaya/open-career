@@ -1,6 +1,6 @@
 # Private CV files v1
 
-Status: owner authorized private PDF upload and parallel work in the existing frontend chat on 2026-12-09. This contract precedes implementation. Checks remain pending until recorded in progress. Account/profile session and CSRF rules apply.
+Status: implemented and jointly checked on 2026-12-09 after owner-authorized parallel work. Backend passed 122 tests under each settings mode; frontend passed 216 tests, types/lint/both builds and image/source matching. Actual forwarded API tests cover completed file operations and isolation; browser checks cover selection/validation/upload/download/persistence/confirm-cancel/mobile and outage recovery. Final replacement/deletion confirmation clicks were not performed in the browser; completed operations are covered by real HTTP and component tests. See [progress](../progress.md) and [storage operations/limits](../private-cv-storage.md). Account/profile session and CSRF rules apply. This is a local milestone, not public-upload readiness.
 
 ## Scope and storage
 

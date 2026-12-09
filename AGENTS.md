@@ -55,6 +55,8 @@ After each completed step:
 
 ## Product and data rules
 
+- Private CV milestone on 2026-12-09: 122 backend tests passed in each settings mode and 216 frontend tests/type/lint/both builds passed. Read `docs/api/private-cv.md` and `docs/private-cv-storage.md` before CV changes. The CV migration is applied to the integration database; files use its dedicated private volume. Actual forwarded CRUD/attachment/owner/version/size/CSRF checks and browser upload/download/validation/cancel/privacy/outage/mobile checks passed. Browser final destructive confirmation clicks were NOT RUN; component and real HTTP completion checks passed. Automated checks use temporary synthetic PDFs/storage and must never inspect/remove owner CVs. Preserve queued cleanup and its crash/public-upload limits; no parsing/rendering/AI/malware-safety claim.
+
 - Private applicant profile milestone on 2026-12-09: 95 backend tests passed under each settings mode and 165 frontend tests/type/lint/both builds passed. Combined browser/API checks covered optional fields, partial saves/clear/cancel, persistence, expected-owner/session/CSRF isolation and outage draft retention; exact synthetic fixtures were cleaned. Read `docs/api/applicant-profile.md` before profile changes. Its additive migration is applied to the integration database only; no profile backfill, public profiles, CVs, uploads or AI is included. Preview services remain running with the existing owner-approved SMTP configuration; automated profile checks sent no real mail.
 
 Follow `docs/requirements.md`, especially source permissions, sourced salaries, applicant correction, and human review. Do not fabricate missing fields, skills, salaries, feedback, or evidence.

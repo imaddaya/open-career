@@ -106,3 +106,7 @@ input[name="code"] { letter-spacing: .25em; font-variant-numeric: tabular-nums; 
   .field input { font-size: 16px; }
 }
 @media (max-width: 360px) { .name-fields { grid-template-columns: 1fr; gap: 0; } .header-note { display: none; } }
+.cv-controls .text-button { margin: 12px 12px 12px 0; }
+.cv-controls input[type=file] { max-width: 100%; padding: 10px 0; }
+.cv-filename, .cv-controls dd, .cv-confirm p { overflow-wrap: anywhere; }
+.cv-confirm { border: 1px solid #ddd; padding: 16px; margin: 16px 0; border-radius: 12px; }

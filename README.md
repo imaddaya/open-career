@@ -2,7 +2,7 @@
 
 Open Career is a planned worldwide platform for job discovery, truthful applicant profiles, private application tracking, and evidence-based career guidance, with participating employers providing application status and useful feedback.
 
-The project is intended for real users and public development. The local Next.js and Django/PostgreSQL account flow includes mandatory signup email codes, optional login codes, protected security settings, forgot-password recovery, session restoration, sign-out and private applicant profiles. Profiles support optional headline, location, introduction, portfolio and GitHub links, with explicit save/cancel and owner-only access. Checks passed on 2026-12-09: 95 backend tests in each settings mode, 165 frontend tests, type/lint/both build checks and real browser/forwarded API smoke checks. Email uses a private local outbox by default. On the configured laptop, owner-approved SMTP is active and Gmail accepted one test message; the owner confirmed transport receipt and reported successful real signup/code entry. Real password-reset mailbox acceptance remains a manual step. This is local development, not a public deployment. Job discovery, CVs, AI, employer features and public-launch hardening remain future work.
+The project is intended for real users and public development. The local Next.js and Django/PostgreSQL account flow includes mandatory signup email codes, optional login codes, protected security settings, forgot-password recovery, session restoration, sign-out and private applicant profiles. Profiles support optional headline, location, introduction, portfolio and GitHub links. Private CV controls support one PDF up to 5 MiB, upload/download/replace/delete and owner/version protection, with files outside Git in a private local volume. Checks passed on 2026-12-09: 122 backend tests in each settings mode, 216 frontend tests, type/lint/both build checks and real browser/forwarded API checks. Email uses a private local outbox by default. On the configured laptop, owner-approved SMTP is active and Gmail accepted one test message; the owner confirmed transport receipt and reported successful real signup/code entry. Real password-reset mailbox acceptance remains a manual step. This is local development, not a public deployment. Job discovery, CV extraction, AI, employer features and public-launch hardening remain future work.
 
 ## Start here
 
@@ -14,6 +14,7 @@ The project is intended for real users and public development. The local Next.js
 - [Email verification flow](docs/api/email-verification.md) and [sender setup](docs/email-setup.md): 30-minute signup codes, optional login codes, limits and private SMTP configuration.
 - [Password recovery](docs/api/password-recovery.md): forgot-password codes, new-password rules, session invalidation and reset notifications.
 - [Private applicant profiles](docs/api/applicant-profile.md): optional personal fields, owner-only access and safe partial saves.
+- [Private CV API](docs/api/private-cv.md) and [local file storage](docs/private-cv-storage.md): PDF limits, owner/version checks, attachment downloads and cleanup retry.
 - [View code and run locally](docs/local-preview.md): VS Code, the website preview, backend diagnostics, and project start/stop commands.
 - [Run all local checks](docs/local-checks.md): one PowerShell command for isolated tests/builds, image/source validation and live preview checks.
 
@@ -76,7 +77,7 @@ docker compose --env-file .env -p open-career-dev -f infra/compose.yaml run --rm
 docker compose --env-file .env -p open-career-dev -f infra/compose.yaml stop -t 10 backend db
 ```
 
-Health/integration-boundary and transport-configuration tests run without application database queries; account/model/verification/recovery/profile tests use real PostgreSQL in a disposable test database. The current suite passed 95/95 under both integration and original settings. Separate live checks verified database failure/recovery, account flows, email-code expiry/replacement/settings, recovery/session invalidation, private profile saves, CSRF and isolation. The original development services remain stopped. The separate website preview's lifecycle is recorded in the progress log and preview guide.
+Health/integration-boundary and transport-configuration tests run without application database queries; account/model/verification/recovery/profile/CV tests use real PostgreSQL in a disposable test database. The current suite passed 122/122 under both integration and original settings; CV tests use isolated temporary storage. Separate live checks verified database failure/recovery, account flows, email-code expiry/replacement/settings, recovery/session invalidation, private profile saves, CV upload/download/replace/delete, CSRF and isolation. The original development services remain stopped. The separate website preview's lifecycle is recorded in the progress log and preview guide.
 
 When the original backend-only environment is needed, start or stop only its services from the repository root:
 

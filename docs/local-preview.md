@@ -14,6 +14,7 @@ code "C:\Users\HP\Desktop\projects\open-career"
 
 - `backend/accounts/`: registration, sign-in/sign-out, user model, and account tests.
 - `backend/profiles/`: private applicant profile model, validation, owner-only API and tests.
+- `backend/cvs/`: private CV metadata/storage, file operations, cleanup and tests.
 - `backend/config/`: Django settings and top-level API routes.
 - `backend/health/`: service/database health checks and tests.
 - `infra/compose.yaml`: local backend/database container configuration.
@@ -25,6 +26,7 @@ Useful entry points:
 - [Project overview](../README.md)
 - [Account screen](../frontend/app/account-screen.tsx)
 - [Private profile screen](../frontend/app/profile-screen.tsx)
+- [Private CV screen](../frontend/app/cv-screen.tsx)
 - [Account API client](../frontend/lib/accounts.ts)
 - [Account endpoints](../backend/accounts/views.py)
 - [Account model](../backend/accounts/models.py)
@@ -78,6 +80,10 @@ The backend is an API, not a second website or an admin dashboard. Its root 404 
 After signing in, choose **View private applicant profile**, then **Edit profile**. Headline, location, about you, portfolio URL and GitHub URL are optional. **Save profile** stores changed values; an empty field clears its saved value. **Cancel edits** restores saved values without writing. Links are stored without importing content. Your profile is private to your account; it is not published on GitHub or exposed to other users.
 
 Profile verification on 2026-12-09 passed 95 backend tests in each settings mode, 165 frontend tests, type/lint/both builds, forwarded API ownership/CSRF checks and browser save/cancel/reload/validation/clear/two-account checks. A deliberate backend outage retained the unsaved draft and a manual retry saved it after restart. A 390x844 layout and keyboard focus smoke check passed. Only synthetic fixtures were used and removed; these checks are not a full accessibility, load or production-security audit.
+
+For CV files, choose **Manage private CV** from your signed-in account. Select a synthetic PDF up to 5 MiB, then **Upload CV**. Selection alone sends nothing. Download saves an attachment; the website does not render or analyze it. Replacement and deletion require explicit confirmation; cancel leaves the current CV unchanged. After an uncertain error, **Refresh CV status** before another explicit action. Files stay in the private local volume, outside GitHub. See [CV rules](api/private-cv.md) and [storage cleanup/limits](private-cv-storage.md); basic PDF checks do not establish malware safety.
+
+The current CV milestone passed 122 backend tests in each settings mode, 216 frontend tests, types/lint/both builds and actual forwarded file/permission checks. Browser selection/size/format/upload/download/persistence, confirmation/cancellation, two-account privacy, mobile focus/layout and unavailable-service retry checks passed. Final replace/delete confirmation clicks were not run in the browser; component and real HTTP tests cover those completed operations. Generated files/download and exact synthetic fixture accounts/CVs were cleaned; owner files/accounts/passwords were untouched. The preview remains running and signed out.
 
 For password recovery, choose **Forgot password?** from sign-in, request a reset code for an account/mailbox you control, then enter that code and a new 15–128-character password twice. A successful reset returns to sign-in and invalidates old sessions; sign in explicitly using the new password and any enabled login code. Keep all codes/passwords in the website/mailbox, not chat. Automated checks change only synthetic fixture passwords. See [the recovery contract](api/password-recovery.md) for expiry, resend, unknown-account wording and failure behavior.
 
