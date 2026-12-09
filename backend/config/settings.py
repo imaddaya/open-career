@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "health",
     "accounts",
     "profiles",
+    "cvs.apps.CvsConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -84,6 +85,11 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# Private CVs have no public MEDIA_URL. Upload staging uses bounded /tmp.
+CV_STORAGE_ROOT = os.environ.get("CV_STORAGE_ROOT", "/var/open-career/cvs")
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 32
+DATA_UPLOAD_MAX_NUMBER_FILES = 1
 EMAIL_DELIVERY_MODE = os.environ.get("EMAIL_DELIVERY_MODE", "file")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Open Career <no-reply@example.test>")
 EMAIL_TIMEOUT = 10

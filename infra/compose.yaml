@@ -31,6 +31,7 @@ services:
         target: /app
         read_only: true
       - email-outbox:/var/open-career/outbox
+      - private-cvs:/var/open-career/cvs
     depends_on:
       db:
         condition: service_healthy
@@ -70,3 +71,4 @@ services:
 volumes:
   postgres-data:
   email-outbox:
+  private-cvs:

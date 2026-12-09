@@ -7,4 +7,5 @@ urlpatterns = [
     path("api/health/", include("health.urls")),
     path("api/v1/", include("accounts.urls")),
     path("api/v1/applicants/", include("profiles.urls")),
+    path("api/v1/applicants/", include("cvs.urls")),
 ]
