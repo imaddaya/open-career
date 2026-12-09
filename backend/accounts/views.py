@@ -11,9 +11,10 @@ from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.debug import sensitive_variables
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework.views import APIView
-from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 
 from . import verification
+from .permissions import IsVerifiedPersonalAccount
 from .serializers import (
     ForgotPasswordSerializer, LoginCodeSettingSerializer, LoginSerializer, RegistrationSerializer, ResetPasswordSerializer,
     ResendSerializer, UserSerializer, VerificationSerializer,
@@ -221,11 +222,7 @@ def csrf_failure(request, reason=""):
 
 @method_decorator(never_cache, name="dispatch")
 class MeView(APIView):
-    class VerifiedEmail(BasePermission):
-        def has_permission(self, request, view):
-            return bool(request.user.is_authenticated and request.user.email_verified)
-
-    permission_classes = [IsAuthenticated, VerifiedEmail]
+    permission_classes = [IsAuthenticated, IsVerifiedPersonalAccount]
 
     def get(self, request):
         return JsonResponse({"user": UserSerializer(request.user).data})
