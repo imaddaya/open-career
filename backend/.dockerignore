@@ -19,3 +19,11 @@
 !profiles/*.py
 !profiles/migrations/
 !profiles/migrations/*.py
+!cvs/
+!cvs/*.py
+!cvs/migrations/
+!cvs/migrations/*.py
+!cvs/management/
+!cvs/management/*.py
+!cvs/management/commands/
+!cvs/management/commands/*.py

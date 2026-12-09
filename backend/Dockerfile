@@ -11,7 +11,7 @@ COPY requirements.lock ./
 RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements.lock \
     && useradd --create-home --uid 10001 app
 
-RUN mkdir -p /var/open-career/outbox && chown app:app /var/open-career/outbox
+RUN mkdir -p /var/open-career/outbox /var/open-career/cvs && chown app:app /var/open-career/outbox /var/open-career/cvs
 
 COPY --chown=app:app . ./
 USER app
