@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import ProfileScreen from "./profile-screen";
+import CvScreen from "./cv-screen";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AccountError, AccountsClient, type Account, type Verification } from "../lib/accounts";
 
 type Mode = "login" | "register";
 type View = { kind: "restoring" | "restore-error" | "logout" | "recovery-request" } |
-  { kind: "credentials"; mode: Mode } | { kind: "account" | "profile"; user: Account } |
+  { kind: "credentials"; mode: Mode } | { kind: "account" | "profile" | "cv"; user: Account } |
   { kind: "setting"; enabled: boolean } |
   { kind: "challenge"; verification: Verification; enabled?: boolean; blocked?: boolean };
 type Outcome = { next: View; notice?: string };
@@ -30,7 +31,7 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
 
   const restore = useCallback(async () => {
     // Never let focus/history events reveal another session during an unfinished code flow.
-    if (submitting.current || ["challenge", "setting", "logout", "recovery-request", "profile"].includes(currentView.current.kind)) return;
+    if (submitting.current || ["challenge", "setting", "logout", "recovery-request", "profile", "cv"].includes(currentView.current.kind)) return;
     const request = ++generation.current;
     show({ kind: "restoring" });
     setError(null);
@@ -198,7 +199,7 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
   }, [restore, show]);
 
   const challenge = view.kind === "challenge" ? view.verification : null;
-  const title = view.kind === "restoring" ? "Opening your account" : view.kind === "account" ? "Your account" : view.kind === "profile" ? "Private applicant profile" :
+  const title = view.kind === "restoring" ? "Opening your account" : view.kind === "account" ? "Your account" : view.kind === "profile" ? "Private applicant profile" : view.kind === "cv" ? "Private CV" :
     view.kind === "restore-error" ? "Let’s reconnect" : view.kind === "logout" ? "Confirm sign-out" :
     view.kind === "recovery-request" ? "Forgot your password?" : view.kind === "setting" ? "Change login protection" : challenge ? challenge.purpose === "signup" ? "Confirm your email" :
       challenge.purpose === "password_reset" ? "Reset your password" :
@@ -216,11 +217,12 @@ export default function AccountScreen({ client: suppliedClient }: { client?: Acc
         {notice && <p className="notice" role="status">{notice}</p>}
         {error && <div className="error-summary" role="alert" tabIndex={-1} ref={errorSummary}>{error.message}{view.kind === "challenge" && view.blocked && <p>Request a new code, or cancel and start again.</p>}{error.code === "email_unavailable" && challenge && <p>Your current code remains selected until a replacement is confirmed.</p>}</div>}
         {retrySeconds > 0 && <p className="field-hint" role="timer" aria-live="off">Limited request: retry in {retrySeconds}s.</p>}
-        {view.kind === "profile" ? <ProfileScreen account={view.user} client={client} onBack={returnFromProfile} onSessionLost={profileSessionLost} onSignOut={signOut} /> : view.kind === "restoring" ? <p className="loading" role="status"><span className="loading-dot" />Checking your session…</p> : view.kind === "account" ? <>
+        {view.kind === "cv" ? <CvScreen account={view.user} client={client} onBack={returnFromProfile} onSessionLost={profileSessionLost} onSignOut={signOut} /> : view.kind === "profile" ? <ProfileScreen account={view.user} client={client} onBack={returnFromProfile} onSessionLost={profileSessionLost} onSignOut={signOut} /> : view.kind === "restoring" ? <p className="loading" role="status"><span className="loading-dot" />Checking your session…</p> : view.kind === "account" ? <>
           <p className="card-copy">You’re signed in. These are your current account details.</p>
           <dl className="account-details"><div><dt>Email address</dt><dd>{view.user.email}</dd></div><div><dt>First name</dt><dd>{view.user.first_name || "Not provided"}</dd></div><div><dt>Last name</dt><dd>{view.user.last_name || "Not provided"}</dd></div><div><dt>Account ID</dt><dd>{view.user.id}</dd></div></dl>
           <div className="verification"><span aria-hidden="true">{view.user.email_verified ? "✓" : "○"}</span><div><strong>{view.user.email_verified ? "Email verified" : "Email not verified"}</strong>{!view.user.email_verified && <p>Sign in again to confirm your email.</p>}</div></div>
           <button className="primary profile-entry" disabled={busy || !view.user.email_verified} onClick={() => { generation.current++; setError(null); setNotice(""); show({ kind: "profile", user: view.user }); }}>View private applicant profile</button>
+          <button className="primary profile-entry" disabled={busy || !view.user.email_verified} onClick={() => { generation.current++; setError(null); setNotice(""); show({ kind: "cv", user: view.user }); }}>Manage private CV</button>
           <section className="security-setting" aria-labelledby="security-title"><h3 id="security-title">Login email codes</h3><p>{view.user.login_email_code_enabled ? "Enabled. An emailed code is required after your password." : "Disabled. Your verified account signs in with your password."}</p><button className="text-button" disabled={disabled || !view.user.email_verified} onClick={() => { setError(null); setNotice(""); show({ kind: "setting", enabled: !view.user.login_email_code_enabled }); }}>{view.user.login_email_code_enabled ? "Disable login email codes" : "Enable login email codes"}</button></section>
           <button className="primary" onClick={signOut} disabled={busy}>Sign out <span aria-hidden="true">↗</span></button><button className="text-button refresh" onClick={() => void restore()} disabled={busy}>Refresh account details</button>
         </> : view.kind === "credentials" ? <>
