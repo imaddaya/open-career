@@ -73,6 +73,16 @@ h2:focus { outline: none; }
 .security-setting h3 { font-size: 13px; margin: 0 0 9px; font-weight: 700; }
 .security-setting p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0 0 10px; }
 .security-setting button { font-size: 12px; }
+.profile-screen h3 { font-size: 16px; font-weight: 600; margin: 22px 0 12px; }
+.profile-screen h3:focus { outline: none; }
+.profile-identity, .profile-details dd { overflow-wrap: anywhere; }
+.profile-about { white-space: pre-wrap; }
+.profile-details a { text-decoration: underline; text-underline-offset: 3px; }
+.profile-editor { margin-top: 24px; }
+.profile-editor textarea { width: 100%; resize: vertical; min-height: 130px; padding: 11px 13px; border: 1px solid #c8d0c2; border-radius: 7px; background: #fffefa; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.7; }
+.profile-editor textarea[aria-invalid=true] { border-color: #a43a2a; }
+.profile-navigation { display: flex; justify-content: space-between; gap: 20px; margin: 26px 0; font-size: 12px; }
+.profile-entry { margin: 24px 0; }
 .challenge-email { display: block; overflow-wrap: anywhere; margin-top: 8px; color: var(--ink); }
 .code-clock { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--green); }
 input[name="code"] { letter-spacing: .25em; font-variant-numeric: tabular-nums; }

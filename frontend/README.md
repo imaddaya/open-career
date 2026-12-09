@@ -1,6 +1,6 @@
 # Open Career frontend
 
-Local personal-account interface: signup email verification, explicit sign-in with optional email codes, session restoration, current-account/security settings, sign-out, and [forgot-password email reset](../docs/api/password-recovery.md). Email-code behavior follows [flow v2](../docs/api/email-verification.md). Recruiter access, CVs and jobs are not implemented. The new recovery screens await combined browser/mail acceptance; mock test success is not proof of SMTP/inbox delivery.
+Local personal-account interface: signup email verification, explicit sign-in with optional email codes, session restoration, current-account/security settings, sign-out, [forgot-password email reset](../docs/api/password-recovery.md), and a [private applicant profile](../docs/api/applicant-profile.md). Email-code behavior follows [flow v2](../docs/api/email-verification.md). Recruiter access, CVs and jobs are not implemented. Profile screens await combined browser/API acceptance; mock test success does not prove backend permissions or production readiness.
 
 ## Isolated commands
 
@@ -51,6 +51,12 @@ Source is copied into the image. Rebuild after changes. Use the `production` Doc
 - Focus/history/visibility restoration is suspended during challenges, recovery requests, security-setting entry, and mutations. Stale session responses cannot overwrite an unfinished flow or newer identity. Signup/login passwords are absent from their code screen; reset code/new-password/confirmation fields are uncontrolled inputs cleared on submission and resend, including local mismatch and errors. Reload loses the in-memory challenge and checks only the server-authorized session; unfinished signup/login creates no session. Start again if signed out.
 - Restoration starts with no private content. Logout immediately hides account details; a failed logout explicitly requires retry rather than claiming the server session has ended. Cancel is disabled while a mutation is in flight, so an in-flight final verification cannot be mistaken for a canceled request.
 - Only documented returned account fields are displayed. No account data is fetched during server rendering or stored in a shared server cache. The route is dynamic; account/API fetches are uncached.
+
+## Private applicant profile
+
+The private-profile entry reads `/api/v1/applicants/me/` before displaying saved fields. Headline, chosen location, introduction, portfolio URL and GitHub URL are optional. Empty values stay visibly blank; no sample content, public profile, identity editing or linked-content import is added. Text is rendered as text; links allow only the contract's schemes/hosts and use safe external-anchor attributes. No URL is fetched or previewed by this UI.
+
+The profile editor keeps drafts in component memory and sends only changed fields on explicit Save; a blank string clears a saved field. The server response supplies the displayed saved values/time. Cancel refetches current saved values, failures retain the full draft, and CSRF failures support a deliberate retry without assuming the session expired. Reads/saves precheck current identity and validate the response owner; profile PATCH additionally sends the coordinated `X-Open-Career-User` expected-session precondition, never a selectable user/body target. Session loss/owner mismatch discards private state and returns to sign-in. Editing/saving suppresses background restoration; identity changes, navigation and logout unmount previous drafts and ignore late responses. Account/security/recovery flows are unchanged.
 
 ## Reproducible dependencies
 

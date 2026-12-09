@@ -1,3 +1,5 @@
+import { PROFILE_FIELDS, profileValidation, type ApplicantProfile, type ProfilePatch } from "./profile";
+
 export type Account = {
   id: number;
   email: string;
@@ -52,6 +54,16 @@ function readVerification(value: unknown, purpose: Purpose): Verification {
     expires_at: challenge.expires_at as string, resend_after: challenge.resend_after as string,
   };
 }
+function readProfile(value: unknown, ownerId: number): ApplicantProfile {
+  const profile = object(value);
+  if (!Number.isSafeInteger(ownerId) || ownerId <= 0 || profile.user_id !== ownerId) {
+    throw new AccountError("The profile owner does not match your account. Please sign in again.", 0, {}, "owner_mismatch");
+  }
+  const fields = Object.fromEntries(PROFILE_FIELDS.map(name => [name, profile[name]]));
+  if (PROFILE_FIELDS.some(name => typeof profile[name] !== "string") || Object.keys(profileValidation(fields as ProfilePatch)).length ||
+    !(profile.updated_at === null || (typeof profile.updated_at === "string" && /^\d{4}-\d\d-\d\dT/.test(profile.updated_at) && Number.isFinite(Date.parse(profile.updated_at))))) unexpected();
+  return { ...fields, user_id: ownerId, updated_at: profile.updated_at } as ApplicantProfile;
+}
 
 // One client per screen. Passwords/codes are request arguments, tokens stay in memory.
 export class AccountsClient {
@@ -73,14 +85,14 @@ export class AccountsClient {
     }
     if (!response.ok) {
       const fields: Record<string, string[]> = {};
-      for (const name of ["email", "password", "first_name", "last_name", "code"]) {
+      for (const name of ["email", "password", "first_name", "last_name", "code", ...PROFILE_FIELDS]) {
         const messages = data[name];
         if (Array.isArray(messages) && messages.every(item => typeof item === "string")) fields[name] = messages;
       }
       const code = typeof data.code === "string" ? data.code : undefined;
       const retry = Number(data.retry_after ?? response.headers.get("Retry-After") ?? 0);
       const retryAfter = Number.isInteger(retry) && retry > 0 ? retry : 0;
-      if (response.status === 403 && init.method === "POST") {
+      if (response.status === 403 && (init.method === "POST" || init.method === "PATCH")) {
         this.csrfToken = null;
         if (typeof data.detail === "string" && /csrf/i.test(data.detail)) {
           throw new AccountError("Security check failed. Please submit again to refresh your security token. If it continues, reload this page.", 403, fields, "csrf_failed");
@@ -103,10 +115,10 @@ export class AccountsClient {
     }
     return this.csrfToken;
   }
-  private async mutate(path: string, body?: unknown) {
+  private async mutate(path: string, body?: unknown, method: "POST" | "PATCH" = "POST", expectedOwnerId?: number) {
     const token = await this.token();
     return this.request(path, {
-      method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": token },
+      method, headers: { "Content-Type": "application/json", "X-CSRFToken": token, ...(expectedOwnerId === undefined ? {} : { "X-Open-Career-User": String(expectedOwnerId) }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   }
@@ -161,6 +173,35 @@ export class AccountsClient {
     // Reset signs the browser out. Bootstrap again before an explicit new login.
     this.csrfToken = null;
     return { reset: true, notification_sent: data.notification_sent as boolean };
+  }
+  private async requireProfileOwner(ownerId: number) {
+    if (!Number.isSafeInteger(ownerId) || ownerId <= 0) throw new AccountError("Please sign in again.", 403, {}, "session_required");
+    const user = await this.current();
+    if (!user || !user.email_verified || user.id !== ownerId) {
+      this.csrfToken = null;
+      throw new AccountError("Your session changed or expired. Please sign in again.", 403, {}, "session_required");
+    }
+  }
+  async getProfile(ownerId: number): Promise<ApplicantProfile> {
+    await this.requireProfileOwner(ownerId);
+    const { data, status } = await this.request("applicants/me");
+    if (status !== 200) unexpected();
+    return readProfile(data.profile, ownerId);
+  }
+  async updateProfile(ownerId: number, patch: ProfilePatch): Promise<ApplicantProfile> {
+    if (!patch || typeof patch !== "object" || Array.isArray(patch) || !Object.keys(patch).length ||
+      Object.keys(patch).some(name => !PROFILE_FIELDS.includes(name as typeof PROFILE_FIELDS[number]))) {
+      throw new AccountError("Choose at least one profile field to update. Account and ownership fields cannot be edited here.", 400);
+    }
+    // Do not silently omit an explicitly supplied undefined/null or non-string field.
+    const invalid = Object.keys(patch).some(name => typeof patch[name as keyof ProfilePatch] !== "string");
+    const fields = profileValidation(patch);
+    if (invalid || Object.keys(fields).length) throw new AccountError("Please check the highlighted fields.", 400, fields);
+    await this.requireProfileOwner(ownerId);
+    // This is an expected-session precondition, never a selectable user target.
+    const { data, status } = await this.mutate("applicants/me", patch, "PATCH", ownerId);
+    if (status !== 200) unexpected();
+    return readProfile(data.profile, ownerId);
   }
   async logout(): Promise<void> {
     await this.mutate("auth/logout");
