@@ -150,13 +150,13 @@ class ProfileTests(ProfileHelpers, TestCase):
     def test_portfolio_accepts_http_and_https_but_never_unsafe_schemes_or_credentials(self):
         for url in ("http://portfolio.example.test/", "https://portfolio.example.test/project?tab=work#readme"):
             self.assertEqual(self.patch({"portfolio_url": url}).status_code, 200)
-        for url in ("javascript:alert(1)", "data:text/html,test", "ftp://portfolio.example.test/", "//portfolio.example.test/", "not-a-url", "https://user:password@portfolio.example.test/"):
+        for url in ("javascript:alert(1)", "data:text/html,test", "ftp://portfolio.example.test/", "//portfolio.example.test/", "not-a-url", "https://user:password@portfolio.example.test/", r"https://portfolio.example.test/a\b"):
             self.assertEqual(self.patch({"portfolio_url": url}).status_code, 400)
 
     def test_github_requires_https_exact_host_and_no_url_credentials(self):
         for url in ("https://github.com/synthetic-profile", "https://www.github.com/synthetic-profile/project"):
             self.assertEqual(self.patch({"github_url": url}).status_code, 200)
-        for url in ("http://github.com/user", "https://github.com.evil.example/user", "https://other.example.test/user", "https://github.com@evil.example/user", "https://user@github.com/project", "javascript:alert(1)"):
+        for url in ("http://github.com/user", "https://github.com.evil.example/user", "https://other.example.test/user", "https://github.com@evil.example/user", "https://user@github.com/project", "javascript:alert(1)", r"https://github.com/user\project"):
             self.assertEqual(self.patch({"github_url": url}).status_code, 400)
 
     def test_html_like_content_is_only_json_text(self):

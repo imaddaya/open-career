@@ -1,6 +1,6 @@
 # Provisional architecture
 
-Status: local account frontend/backend independently checked and jointly smoke-tested on 2026-12-08. Custom-user/session migrations are applied. The original backend stack is stopped; the separate account preview is intentionally running for the owner's manual test. See the preview guide/progress log for lifecycle and limits. Future work follows the necessary-work/approval boundaries in AGENTS.
+Status: local account/profile frontend/backend independently checked and jointly smoke-tested through 2026-12-09. Account/session/profile migrations are applied in the integration database. The original backend stack is stopped; the separate preview is intentionally running for the owner's manual test. See the preview guide/progress log for lifecycle and limits. Future work follows the necessary-work/approval boundaries in AGENTS.
 
 The owner wants development and application execution on the Windows laptop. Project dependencies must be isolated. Remote development/runtime services are a last resort, with purpose, necessity, free limits, and possible costs explained before approval.
 
@@ -105,7 +105,9 @@ The owner chose to start with the basic applicant account; hiring access remains
 
 The [account API contract](api/accounts.md) is the shared frontend boundary: CSRF bootstrap, registration, session sign-in/out, and authenticated current-account access under `/api/v1/`. The API uses the existing cookie/session scheme. Plain Django mutation views enforce CSRF before authentication as well; the private `/me/` view uses the authenticated request identity only. Cookies have SameSite=Lax, session cookies are HttpOnly, and responses are uncached. Unknown input fields are rejected.
 
-Company membership/branch permissions, full applicant profiles/CVs, and business application records are separate future domains; the user does not have a mutually exclusive applicant/recruiter field. Django staff access is not company hiring authorization. No employer can query personal account data through a company endpoint in this slice because company endpoints do not exist yet.
+Company membership/branch permissions, CV processing, and business application records are separate future domains; the user does not have a mutually exclusive applicant/recruiter field. Django staff access is not company hiring authorization. No employer can query personal account data through a company endpoint in this slice because company endpoints do not exist yet.
+
+The separate `profiles` app implements an optional one-to-one `ApplicantProfile` row, with five owner-supplied fields and no backfill. Verified sessions can GET/PATCH only `/api/v1/applicants/me/`; blank reads do not create rows. Partial saves lock the owner, preserve omitted fields and require CSRF plus an expected-owner header to reject stale drafts after account switches. Links are validated and stored without fetching; text is rendered literally. The additive migration is applied to the integration database. The [profile contract](api/applicant-profile.md) defines limits and errors. Combined verification passed 95 backend tests under each settings mode, 165 frontend tests, type/lint/both builds and actual browser/API checks on 2026-12-09; this does not establish public-launch readiness.
 
 The project public schema was inspected and empty before migration creation. Django's generated initial account migration was copied from its dry-run preview (source is mounted read-only) and checked for model drift. The full suite applied all migrations in a disposable PostgreSQL test database, then removed that database. Deliberate `migrate --noinput` initialized the real local project account/session schema without reset/fake migrations or seeded users.
 
@@ -161,4 +163,4 @@ Ordinary tests use mock providers; live local-model evaluation is a separate app
 6. The first frontend chat has an isolated worktree and handoff. Define contracts/file ownership and a tested committed baseline before any further parallel feature assignments.
 7. Select a license, contribution policy, and real-user launch/privacy requirements before public collaboration or launch as applicable.
 
-Docker Desktop is installed and may remain running; Open Career backend/database services were built, exercised, and stopped. No local AI model has been downloaded or evaluated, and no product performance benchmark has run.
+Docker Desktop is installed. The original backend/database stack remains stopped; the separate integration backend/database/frontend preview is running. No local AI model has been downloaded or evaluated, and no product performance benchmark has run.

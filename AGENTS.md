@@ -55,6 +55,8 @@ After each completed step:
 
 ## Product and data rules
 
+- Private applicant profile milestone on 2026-12-09: 95 backend tests passed under each settings mode and 165 frontend tests/type/lint/both builds passed. Combined browser/API checks covered optional fields, partial saves/clear/cancel, persistence, expected-owner/session/CSRF isolation and outage draft retention; exact synthetic fixtures were cleaned. Read `docs/api/applicant-profile.md` before profile changes. Its additive migration is applied to the integration database only; no profile backfill, public profiles, CVs, uploads or AI is included. Preview services remain running with the existing owner-approved SMTP configuration; automated profile checks sent no real mail.
+
 Follow `docs/requirements.md`, especially source permissions, sourced salaries, applicant correction, and human review. Do not fabricate missing fields, skills, salaries, feedback, or evidence.
 
 - Use synthetic data for development and tests.

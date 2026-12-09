@@ -29,6 +29,8 @@ class ProfileWriteSerializer(StrictSerializer):
     def _web_link(self, value, github=False):
         if not value:
             return value
+        if "\\" in value:
+            raise serializers.ValidationError("Use a web URL without backslashes.")
         try:
             parsed = urlsplit(value)
         except ValueError as error:

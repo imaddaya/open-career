@@ -1,6 +1,6 @@
 # Private applicant profile v1
 
-Status: owner selected private applicant profiles on 2026-12-08. This committed contract lets backend and the existing frontend chat work independently. Implementation/checks are pending until recorded in progress. Existing [account](accounts.md) and session/CSRF rules apply. No public profile, CV upload, scraping, job matching or AI is included.
+Status: implemented and jointly checked on 2026-12-09. The backend passed 95 tests in each settings mode, frontend passed 165 tests plus type/lint/both builds, and actual forwarded API/browser checks covered ownership, save/cancel, errors and mobile layout. See [progress](../progress.md) for evidence and limits. Existing [account](accounts.md) and session/CSRF rules apply. No public profile, CV upload, scraping, job matching or AI is included.
 
 ## Representation and inputs
 
@@ -28,7 +28,7 @@ All fields are optional; missing information stays blank. Profiles are private a
 | `portfolio_url` | Absolute HTTP/HTTPS link, 2,048 characters |
 | `github_url` | Absolute HTTPS link on github.com or www.github.com, 2,048 characters |
 
-Inputs must be JSON strings, not null/numbers/booleans/arrays/objects. Trim surrounding whitespace, preserve internal text, allow `""` to clear a field. URL fields must reject user/password credentials, unsupported schemes and malformed URLs; GitHub host lookalikes are rejected. Store links only: neither server nor frontend fetches/imports/previews repository or portfolio content. Render plain text safely; never interpret profile text as HTML. External links use safe http(s) anchors with noreferrer/noopener when opened separately.
+Inputs must be JSON strings, not null/numbers/booleans/arrays/objects. Trim surrounding whitespace, preserve internal text, allow `""` to clear a field. URL fields must reject user/password credentials, unsupported schemes, backslashes and malformed URLs; GitHub host lookalikes are rejected. Store links only: neither server nor frontend fetches/imports/previews repository or portfolio content. Render plain text safely; never interpret profile text as HTML. External links use safe http(s) anchors with noreferrer/noopener when opened separately.
 
 `user_id` is the authenticated owner's positive integer ID; `updated_at` is an ISO timestamp after a successful save, otherwise null. Both are server-owned and forbidden in write input. No profile ID/email/privilege flags or another user's information is returned. Clients must compare `user_id` with the displayed account's ID and discard mismatched/stale responses.
 
