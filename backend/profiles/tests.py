@@ -1,7 +1,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import SESSION_KEY, get_user_model
 from django.core import mail
 from django.db import IntegrityError, connections, transaction
 from django.test import Client, TestCase, TransactionTestCase, override_settings
@@ -26,6 +26,7 @@ class ProfileHelpers:
     def patch(self, data, client=None, **headers):
         client = client or self.client
         csrf = client.get(reverse("accounts:csrf")).json()["csrfToken"]
+        headers.setdefault("HTTP_X_OPEN_CAREER_USER", str(client.session.get(SESSION_KEY, "")))
         return client.patch(reverse("profiles:me"), json.dumps(data), content_type="application/json", HTTP_X_CSRFTOKEN=csrf, **headers)
 
     def profile(self, client=None, query=""):
@@ -106,6 +107,23 @@ class ProfileTests(ProfileHelpers, TestCase):
         self.owner.refresh_from_db()
         self.assertFalse(self.owner.is_staff or self.owner.is_superuser)
 
+    def test_account_switch_precondition_prevents_writing_a_new_session_owner(self):
+        self.patch({"headline": "Owner private"})
+        other_client = Client(enforce_csrf_checks=True)
+        other_client.force_login(self.other)
+        response = self.patch({"headline": "Old editor must not write here"}, other_client, HTTP_X_OPEN_CAREER_USER=str(self.owner.pk))
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(ApplicantProfile.objects.filter(user=self.other).exists())
+        self.assertEqual(ApplicantProfile.objects.get(user=self.owner).headline, "Owner private")
+        self.assertEqual(self.patch({"headline": "Other private"}, other_client).status_code, 200)
+
+    def test_missing_account_precondition_is_rejected_even_with_valid_csrf(self):
+        csrf = self.client.get(reverse("accounts:csrf")).json()["csrfToken"]
+        response = self.client.patch(reverse("profiles:me"), json.dumps({"headline": "Should not save"}), content_type="application/json", HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertFalse(ApplicantProfile.objects.exists())
+
     def test_empty_nonobject_and_invalid_string_values_are_rejected(self):
         for payload in ({}, [], ["headline"], None):
             self.assertEqual(self.patch(payload).status_code, 400)
@@ -163,10 +181,10 @@ class ProfileTests(ProfileHelpers, TestCase):
         for method in ("post", "put", "delete"):
             response = getattr(self.client, method)(reverse("profiles:me"), "{}", content_type="application/json", HTTP_X_CSRFTOKEN=csrf)
             self.assertEqual(response.status_code, 405)
-        response = self.client.patch(reverse("profiles:me"), "headline=test", content_type="application/x-www-form-urlencoded", HTTP_X_CSRFTOKEN=csrf)
+        response = self.client.patch(reverse("profiles:me"), "headline=test", content_type="application/x-www-form-urlencoded", HTTP_X_CSRFTOKEN=csrf, HTTP_X_OPEN_CAREER_USER=str(self.owner.pk))
         self.assertEqual(response.status_code, 415)
         self.assertIn("no-store", response.headers["Cache-Control"])
-        response = self.client.patch(reverse("profiles:me"), "{broken", content_type="application/json", HTTP_X_CSRFTOKEN=csrf)
+        response = self.client.patch(reverse("profiles:me"), "{broken", content_type="application/json", HTTP_X_CSRFTOKEN=csrf, HTTP_X_OPEN_CAREER_USER=str(self.owner.pk))
         self.assertEqual(response.status_code, 400)
         self.assertFalse(ApplicantProfile.objects.exists())
 

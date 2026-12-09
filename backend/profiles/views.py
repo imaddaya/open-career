@@ -29,6 +29,10 @@ class OwnProfileView(APIView):
         return Response({"profile": ProfileSerializer(profile).data})
 
     def patch(self, request):
+        # An edit opened as A must not silently write B if another tab changes
+        # session cookies between the client's identity check and this request.
+        if request.headers.get("X-Open-Career-User") != str(request.user.pk):
+            raise PermissionDenied("Your account changed or could not be confirmed. Sign in again before saving.")
         serializer = ProfileWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
