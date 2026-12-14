@@ -1,0 +1,51 @@
+name: README visuals
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/readme-visuals.yml
+      - scripts/readme-visuals.mjs
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Install isolated capture tools
+        run: |
+          npm install --prefix .capture-tools --no-save --package-lock=false --ignore-scripts playwright@1.63.0
+          .capture-tools/node_modules/.bin/playwright install --with-deps chromium
+          ln -s "$PWD/.capture-tools/node_modules" node_modules
+      - name: Start frontend
+        working-directory: frontend
+        run: |
+          npm run start -- --port 3000 > /tmp/open-career-readme.log 2>&1 &
+          for attempt in {1..90}; do
+            if curl -fsS http://127.0.0.1:3000 > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/open-career-readme.log
+          exit 1
+      - name: Capture the walkthrough
+        run: node scripts/readme-visuals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readme-visuals
+          path: docs/screenshots/
+          retention-days: 3
+          if-no-files-found: error
