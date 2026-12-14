@@ -35,21 +35,45 @@ Open **http://127.0.0.1:3100/**. The frontend forwards its relative API requests
 
 ## Try it step by step
 
+These captures show the actual frontend with synthetic demonstration data. Follow the numbered steps below, or start with the animated screen tour.
+
+![Open Career account, profile and CV screen tour](docs/screenshots/walkthrough.gif)
+
 ### 1. Create a verified account
 
 Choose **Create an account**, enter the account fields and request a signup code. In development, retrieve the code from the private local-file outbox using the [email setup guide](docs/email-setup.md). Confirm the code, then sign in. New accounts use login email codes by default.
+
+![Create an Open Career account](docs/screenshots/02-registration.png)
+
+Enter the six-digit code in the verification screen. After confirming signup, sign in with the password and the requested login code.
+
+![Email-code confirmation screen](docs/screenshots/03-email-code.png)
 
 ### 2. Build a private applicant profile
 
 From **Your account**, choose **View private applicant profile**, then **Edit profile**. Add a headline, location, introduction and links. **Save profile** stores the changes; **Cancel edits** restores the saved values.
 
+![Editing a private applicant profile](docs/screenshots/05-profile-editor.png)
+
+[View the saved profile screen](docs/screenshots/06-profile.png).
+
 ### 3. Manage a CV
 
 Return to the account screen and choose **Manage private CV**. Select one PDF up to **5 MiB**, then upload it. Use the download, replacement and deletion controls to manage that account's current CV. Downloads are attachments; files are stored in a private project volume.
 
+Choose a file, click **Upload CV**, then use **Download CV** to retrieve it. Replacing or deleting a saved file opens an explicit confirmation step.
+
+![Choose a PDF and manage the current CV](docs/screenshots/cv-walkthrough.gif)
+
+[View the CV controls at full size](docs/screenshots/08-private-cv.png).
+
 ### 4. Review account security
 
 Open the login-code setting to enable or disable the extra email step. The change requires the current password and a confirmation code. Sign out when finished.
+
+![Confirm a change to login email codes](docs/screenshots/09-security.png)
+
+[Sign-in screen](docs/screenshots/01-sign-in.png) · [Account navigation](docs/screenshots/04-account.png)
 
 [Detailed preview guide](docs/local-preview.md) · [Account API](docs/api/accounts.md) · [Profile API](docs/api/applicant-profile.md) · [CV API](docs/api/private-cv.md)
 

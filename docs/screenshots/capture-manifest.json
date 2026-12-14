@@ -1,0 +1,43 @@
+{
+  "capturedFrom": "da6a99b6dfa14aca4f1c5e6d0de96fd2e9dbc5f5",
+  "interface": "Unmodified Open Career frontend",
+  "data": "Synthetic API fixtures; no live account, email delivery or backend integration test",
+  "screens": [
+    {
+      "file": "01-sign-in.png",
+      "description": "Sign-in screen."
+    },
+    {
+      "file": "02-registration.png",
+      "description": "Registration form with synthetic name and email."
+    },
+    {
+      "file": "03-email-code.png",
+      "description": "Email-code entry screen backed by the documentation fixture."
+    },
+    {
+      "file": "04-account.png",
+      "description": "Verified demo account and navigation controls."
+    },
+    {
+      "file": "05-profile-editor.png",
+      "description": "Editing optional profile fields using synthetic data."
+    },
+    {
+      "file": "06-profile.png",
+      "description": "Saved private profile rendered from fixture responses."
+    },
+    {
+      "file": "07-cv-selection.png",
+      "description": "Choosing a synthetic sample PDF in the actual CV interface."
+    },
+    {
+      "file": "08-private-cv.png",
+      "description": "CV controls after the fixture acknowledges the upload."
+    },
+    {
+      "file": "09-security.png",
+      "description": "Password-confirmation form for changing login email codes."
+    }
+  ]
+}

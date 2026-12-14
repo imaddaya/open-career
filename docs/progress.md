@@ -27,7 +27,9 @@
 
 - Setup and usage instructions in the [project README](../README.md) and [local integration guide](integration/accounts-local.md).
 - API contracts for [accounts](api/accounts.md), [profiles](api/applicant-profile.md) and [private CVs](api/private-cv.md).
+- Illustrated account, profile and CV instructions with nine frontend screenshots and animated screen tours.
 - A reproducible [frontend screenshot script](../scripts/readme-visuals.mjs) using synthetic demonstration data.
+- Production frontend build and the complete screenshot walkthrough passed in the capture workflow.
 
 ## Verification references
 
