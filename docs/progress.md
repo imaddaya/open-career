@@ -2,6 +2,13 @@
 
 ## Completed milestones
 
+### Job discovery and private application tracking
+
+- Added paginated job browsing and keyword/location/arrangement/salary filters, with explicit salary-source, company-branch and remote-eligibility fields.
+- Added saved vacancies, private stage/notes editing, owner/session guards, stale-version conflicts and concurrent-save protection.
+- Added a responsive `/jobs` workspace and clearly fictional local demo seeding; no employer delivery or publishing API.
+- Verified the locked CPython3.13/PostgreSQL17 backend and Node24.23 frontend, automated permission/concurrency/UI suites and a real synthetic Chromium workflow. See [contract and verification](api/jobs.md).
+
 ### Application foundation
 
 - Django REST Framework backend, PostgreSQL storage and a Next.js/React/TypeScript frontend.

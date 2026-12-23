@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "accounts",
     "profiles",
     "cvs.apps.CvsConfig",
+    "jobs",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

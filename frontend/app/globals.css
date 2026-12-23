@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+.jobs-shell { max-width: 1200px; margin: auto; padding: 0 28px 60px; }
+.jobs-header { display:flex;justify-content:space-between;align-items:center;min-height:100px;border-bottom:1px solid #c8d0c2;margin-bottom:40px; }
+.jobs-shell h1 { font:400 clamp(32px,5vw,54px) Georgia,serif; }
+.jobs-shell h2 { font:400 30px Georgia,serif;margin-top:36px; }
+.job-filters,.job-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px; }
+.job-filters { align-items:end;margin:30px 0; }
+.job-filters label,.job-card label { display:grid;gap:8px; }
+.jobs-shell input,.jobs-shell select,.jobs-shell textarea { width:100%;border:1px solid #a6b59d;border-radius:6px;padding:10px;background:#fffefa;color:#183b33;font:inherit; }
+.jobs-shell textarea { min-height:100px;resize:vertical; }
+.jobs-shell button { padding:11px 18px;border-radius:6px;border:1px solid #245743;background:#245743;color:#fffefa;font:inherit; }
+.job-card { padding:24px;background:#fffefa;border:1px solid #d9ded2;border-radius:12px;overflow-wrap:anywhere; }
+.job-card p { line-height:1.6; }
+.job-card h3 { font-size:22px;line-height:1.35;margin:8px 0 14px;font-weight:600; }
+.job-card p { margin:10px 0; }
+.job-card label { margin:16px 0; }
+.job-card a { text-underline-offset:4px; }
+.job-actions,.job-pagination { display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0; }
+.demo-label { font-size:11px;font-weight:700;color:#815024;letter-spacing:1px; }
+
 :root { color-scheme: light; --ink: #183b33; --muted: #5a6b62; --green: #245743; --paper: #f6f5ee; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }

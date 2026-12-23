@@ -1,6 +1,6 @@
 # Open Career
 
-A full-stack career platform project built with Next.js, Django REST Framework and PostgreSQL. The current application provides verified personal accounts, private applicant profiles and private PDF CV management.
+A full-stack career platform project built with Next.js, Django REST Framework and PostgreSQL. The application provides verified personal accounts, private profiles/CVs, salary-transparent job browsing and private application tracking.
 
 **Next.js · React · TypeScript · Django · Django REST Framework · PostgreSQL · Docker Compose**
 
@@ -13,6 +13,16 @@ A full-stack career platform project built with Next.js, Django REST Framework a
 - Owner checks, CSRF protection and version checks on private data operations.
 
 ## Start locally
+
+### Job workspace
+
+After applying migrations, sign in and choose **Browse jobs & track applications**. Search by keywords, job location and work arrangement. Save a vacancy, record your stage and private notes, then return later to continue. Stale edits are rejected rather than overwriting another tab’s changes.
+
+For local demonstration data only, run `python manage.py seed_demo_jobs` in the configured backend container. All three vacancies are explicitly fictional; their example salary ranges do not describe real employers. Saving a vacancy never applies to an employer.
+
+![Job browsing and private application tracker with fictional data](docs/screenshots/jobs-tracker.png)
+
+See the [job API and verification guide](docs/api/jobs.md) for filters, owner permissions and checks.
 
 Install Git and Docker Desktop with Linux containers. Clone the repository:
 

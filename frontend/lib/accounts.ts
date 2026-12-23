@@ -1,5 +1,6 @@
 import { PROFILE_FIELDS, profileValidation, type ApplicantProfile, type ProfilePatch } from "./profile";
 import { CV_MAX_BYTES, cvFileErrors, validCvMetadata, validCvVersion, type CvFile, type PrivateCv } from "./cv";
+import {validApplication, validJob, type Application, type JobPage, type Stage} from "./jobs";
 
 export type Account = {
   id: number;
@@ -132,7 +133,7 @@ export class AccountsClient {
     }
     return this.csrfToken;
   }
-  private async mutate(path: string, body?: unknown, method: "POST" | "PATCH" = "POST", expectedOwnerId?: number) {
+  private async mutate(path: string, body?: unknown, method: "POST" | "PATCH" | "DELETE" = "POST", expectedOwnerId?: number) {
     const token = await this.token();
     return this.request(path, {
       method, headers: { "Content-Type": "application/json", "X-CSRFToken": token, ...(expectedOwnerId === undefined ? {} : { "X-Open-Career-User": String(expectedOwnerId) }) },
@@ -266,5 +267,31 @@ export class AccountsClient {
   async logout(): Promise<void> {
     await this.mutate("auth/logout");
     this.csrfToken = null;
+  }
+  async jobs(filters:URLSearchParams):Promise<JobPage> {
+    let response:Response;
+    try {response=await this.fetcher(`/api/v1/jobs/?${filters}`,{credentials:"same-origin",cache:"no-store"});}
+    catch {throw new AccountError("Cannot load vacancies. Please retry.");}
+    const {data}=await this.readResponse(response);
+    if(!Number.isSafeInteger(data.count)||!Number.isSafeInteger(data.page)||!Array.isArray(data.results)||!data.results.every(validJob))unexpected();
+    return data as JobPage;
+  }
+  async applications(ownerId:number):Promise<Application[]> {
+    await this.requireProfileOwner(ownerId);
+    const {data}=await this.request("applications");
+    if(data.user_id!==ownerId)throw new AccountError("Your account changed. Sign in again.",403,{},"owner_mismatch");
+    if(!Array.isArray(data.applications)||!data.applications.every(validApplication))unexpected();
+    return data.applications;
+  }
+  async saveJob(ownerId:number,jobId:number):Promise<Application> {
+    await this.requireProfileOwner(ownerId);
+    const {data}=await this.mutate("applications",{job_id:jobId},"POST",ownerId);
+    if(data.user_id!==ownerId||!validApplication(data.application))unexpected();
+    return data.application;
+  }
+  async changeApplication(ownerId:number,item:Application,patch:{stage?:Stage;notes?:string},remove=false):Promise<void> {
+    await this.requireProfileOwner(ownerId);
+    const {data}=await this.mutate(`applications/${item.id}`,{version:item.version,...patch},remove?"DELETE":"PATCH",ownerId);
+    if(!remove&&(data.user_id!==ownerId||!validApplication(data.application)))unexpected();
   }
 }
