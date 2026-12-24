@@ -2,6 +2,12 @@
 
 ## Completed milestones
 
+### Job tracker release review - 24 December 2026
+
+- Preserved independent stage/notes drafts and their original write versions when another tracking save refreshes the list. Added explicit discard controls for adopting newer saved values; real API stale-version checks remain enforced.
+- PASSED: 131 backend tests in each settings mode, 223 frontend tests, type checks, lint and the production build. Two synthetic Chromium workflows covered lifecycle/mobile behavior and multi-record draft/conflict/discard behavior. npm/Python dependency audits reported zero known findings.
+- Used the project's isolated Python 3.13.18, Node.js 24.23.0 and PostgreSQL 17.12 Docker environment. No owner account, CV, real employer record or external mail was changed. Source permissions, employer publishing, live email acceptance and production readiness remain separate from this local milestone.
+
 ### Job discovery and private application tracking
 
 - Added paginated job browsing and keyword/location/arrangement/salary filters, with explicit salary-source, company-branch and remote-eligibility fields.

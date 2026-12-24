@@ -8,6 +8,30 @@ const user = { id: 1, email: "synthetic@example.test", first_name: "Sam", last_n
 const job: Job = { id: 1, title: "Junior Developer", company: "Fictional Demo", company_location: "Beirut", location: "Remote", arrangement: "remote", eligible_countries: ["Lebanon"], time_zones: "UTC+02", required_skills: ["Python"], optional_skills: ["SQL"], description: "A synthetic vacancy", salary_min: "1000.00", salary_max: "1500.00", currency: "USD", pay_period: "month", salary_source: "https://example.test/salary", source_url: "https://example.test/job", source_id: "DEMO1", published_at: "2026-12-22T00:00:00Z", closes_at: null, active: true, is_demo: true };
 const item: Application = { id: 1, job, stage: "saved", notes: "", version: 1, updated_at: "2026-12-22T00:00:00Z" };
 describe("jobs workspace", () => {
+    it("keeps another record's draft and stale version when a save refreshes tracking", async () => {
+        const other = {...item, id: 2, job: {...job, id: 2, title: "Another Developer"}};
+        const client = new AccountsClient();
+        vi.spyOn(client, "current").mockResolvedValue(user);
+        vi.spyOn(client, "jobs").mockResolvedValue({count: 1, page: 1, results: [job]});
+        vi.spyOn(client, "applications").mockResolvedValueOnce([item, other]).mockResolvedValue([
+            {...item, version: 2, notes: "A newer saved note"}, {...other, version: 2, stage: "interview"},
+        ]);
+        const save = vi.spyOn(client, "changeApplication").mockImplementation(async (_owner, application) => {if (application.id === item.id) throw new AccountError("This application changed. Reload before saving.", 409);});
+        render(<JobsScreen client={client}/>);
+        await userEvent.type(await screen.findByLabelText("Notes for Junior Developer"), "Keep my unsaved note");
+        await userEvent.selectOptions(screen.getByLabelText("Stage for Another Developer"), "interview");
+        await userEvent.click(screen.getAllByRole("button", {name: "Save tracking changes"})[1]);
+        await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(screen.getAllByRole("button", {name: "Save tracking changes"})[0]).toBeEnabled());
+        expect(screen.getByLabelText("Notes for Junior Developer")).toHaveValue("Keep my unsaved note");
+        await userEvent.click(screen.getAllByRole("button", {name: "Save tracking changes"})[0]);
+        expect(save.mock.calls[1][1].version).toBe(1);
+        expect(save.mock.calls[1][2]).toEqual({stage: "saved", notes: "Keep my unsaved note"});
+        await screen.findByRole("alert");
+        expect(screen.getByLabelText("Notes for Junior Developer")).toHaveValue("Keep my unsaved note");
+        await userEvent.click(screen.getByRole("button", {name: "Discard tracking edits"}));
+        expect(screen.getByLabelText("Notes for Junior Developer")).toHaveValue("A newer saved note");
+    });
     it("preserves an unsaved note on a transient tracking reload failure",async()=>{
         const client=new AccountsClient();vi.spyOn(client,"current").mockResolvedValue(user);vi.spyOn(client,"jobs").mockResolvedValue({count:1,page:1,results:[job]});
         const tracking=vi.spyOn(client,"applications").mockResolvedValueOnce([item]).mockRejectedValueOnce(new AccountError("Service temporarily unavailable",503)).mockResolvedValue([item]);

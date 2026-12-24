@@ -17,6 +17,8 @@ Vacancies include the actual company branch location separately from the job loc
 
 Mutations require `X-CSRFToken` plus `X-Open-Career-User` matching the displayed account ID. The session supplies ownership; submitted ownership fields cannot change it. Another owner’s IDs return 404. A stale version returns 409 without changing the saved record. Stages: saved, applied, interview, offer, rejected, withdrawn. Stages and notes are the applicant’s records rather than employer feedback. Saving or changing a stage never sends an application, CV or email to an employer. Archived vacancies remain in existing private tracking records.
 
+Each tracker row keeps its own stage/notes draft and the version originally loaded for editing. Saving another row or refreshing the list cannot replace a dirty draft with newer server values or silently advance its write version. A newer saved record shows a notice; **Discard tracking edits** explicitly adopts the refreshed saved values. Stale saves remain rejected by the API.
+
 ## Verify
 
 Run the normal Django checks, migrations and full test suite in the project’s locked CPython3.13/PostgreSQL17 Docker environment. Frontend tests require `NODE_ENV=test`; production builds use `NODE_ENV=production`. No dependencies were changed for this feature.
@@ -24,3 +26,5 @@ Run the normal Django checks, migrations and full test suite in the project’s 
 The portfolio verification used an independent database, outbox and synthetic verified user. `config.portfolio_settings` isolates cookies and permits only the loopback3121 frontend origin in addition to the existing integration host allowlist. It is a local verification settings module, not deployment configuration.
 
 Verified: 131 PostgreSQL/Django tests; 222 frontend tests; TypeScript, ESLint and production build; real Chromium login → search → save → stage/notes → reload → remove, plus a390px layout and no page errors. The screenshot shows that actual synthetic workflow. No real employer posting, owner account, private CV, SMTP delivery or deployed environment was changed.
+
+Release review on 24 December 2026: all 131 backend tests passed in each of the original and isolated portfolio settings, and all 223 frontend tests, type checks, lint and the production build passed. Two real Chromium workflows passed: the existing lifecycle/mobile flow and a two-record case verifying draft preservation, a real 409 stale-version rejection and explicit discard. Their synthetic tracking records were removed afterward. npm and Python dependency audits reported zero known findings; the backend package versions and frontend package/lock contents match the recorded environment. Python 3.13.18, Node.js 24.23.0 and PostgreSQL 17.12 were used in this project's isolated Docker services. No owner data or external email delivery was used.
